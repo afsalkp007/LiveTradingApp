@@ -14,6 +14,15 @@ final class TradingPersistenceTests: XCTestCase {
         )
     }
 
+    func test_posixDecimal_roundTripsExactDecimalsWithDotSeparator() {
+        let value = Decimal(string: "95420.12345678")!
+        let encoded = POSIXDecimal.encode(value)
+
+        XCTAssertEqual(encoded, "95420.12345678")
+        XCTAssertEqual(POSIXDecimal.decode(encoded), value)
+        XCTAssertNil(POSIXDecimal.decode("not-a-number"))
+    }
+
     // MARK: - SwiftDataTradingStore (On-Disk Integration & Restart Persistence)
 
     func test_swiftDataStore_persistsBalancesAndChronologicalTradesAcrossReinstantiation() async throws {

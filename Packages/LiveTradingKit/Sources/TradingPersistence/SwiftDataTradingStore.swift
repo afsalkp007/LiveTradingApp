@@ -2,6 +2,20 @@ import Foundation
 import SwiftData
 import TradingDomain
 
+/// Locale-independent decimal text for on-device balances and trade amounts.
+enum POSIXDecimal {
+    private static let locale = Locale(identifier: "en_US_POSIX")
+
+    static func encode(_ value: Decimal) -> String {
+        var decimal = value
+        return NSDecimalString(&decimal, locale)
+    }
+
+    static func decode(_ raw: String) -> Decimal? {
+        Decimal(string: raw, locale: locale)
+    }
+}
+
 @Model
 final class WalletRecord {
     @Attribute(.unique) var key: String
@@ -11,14 +25,14 @@ final class WalletRecord {
 
     init(key: String = "primary", usdBalance: Decimal, btcBalance: Decimal, updatedAt: Date = Date()) {
         self.key = key
-        self.usdBalanceString = NSDecimalNumber(decimal: usdBalance).stringValue
-        self.btcBalanceString = NSDecimalNumber(decimal: btcBalance).stringValue
+        self.usdBalanceString = POSIXDecimal.encode(usdBalance)
+        self.btcBalanceString = POSIXDecimal.encode(btcBalance)
         self.updatedAt = updatedAt
     }
 
     func toDomain() -> WalletBalance? {
-        guard let usd = Decimal(string: usdBalanceString),
-              let btc = Decimal(string: btcBalanceString) else {
+        guard let usd = POSIXDecimal.decode(usdBalanceString),
+              let btc = POSIXDecimal.decode(btcBalanceString) else {
             return nil
         }
         return WalletBalance(usdBalance: usd, btcBalance: btc)
@@ -37,17 +51,17 @@ final class TradeRecord {
     init(trade: ExecutedTrade) {
         self.id = trade.id
         self.sideRaw = trade.side.rawValue
-        self.btcQuantityString = NSDecimalNumber(decimal: trade.btcQuantity).stringValue
-        self.executionPriceUSDString = NSDecimalNumber(decimal: trade.executionPriceUSD).stringValue
-        self.usdTotalString = NSDecimalNumber(decimal: trade.usdTotal).stringValue
+        self.btcQuantityString = POSIXDecimal.encode(trade.btcQuantity)
+        self.executionPriceUSDString = POSIXDecimal.encode(trade.executionPriceUSD)
+        self.usdTotalString = POSIXDecimal.encode(trade.usdTotal)
         self.executedAt = trade.executedAt
     }
 
     func toDomain() -> ExecutedTrade? {
         guard let side = TradeSide(rawValue: sideRaw),
-              let btcQty = Decimal(string: btcQuantityString),
-              let price = Decimal(string: executionPriceUSDString),
-              let total = Decimal(string: usdTotalString) else {
+              let btcQty = POSIXDecimal.decode(btcQuantityString),
+              let price = POSIXDecimal.decode(executionPriceUSDString),
+              let total = POSIXDecimal.decode(usdTotalString) else {
             return nil
         }
         return ExecutedTrade(
@@ -109,8 +123,8 @@ public actor SwiftDataTradingStore: TradingStore {
     private func upsertWallet(_ wallet: WalletBalance, in context: ModelContext) throws {
         let records = try context.fetch(FetchDescriptor<WalletRecord>())
         if let existing = records.first(where: { $0.key == "primary" }) {
-            existing.usdBalanceString = NSDecimalNumber(decimal: wallet.usdBalance).stringValue
-            existing.btcBalanceString = NSDecimalNumber(decimal: wallet.btcBalance).stringValue
+            existing.usdBalanceString = POSIXDecimal.encode(wallet.usdBalance)
+            existing.btcBalanceString = POSIXDecimal.encode(wallet.btcBalance)
             existing.updatedAt = Date()
         } else {
             context.insert(
