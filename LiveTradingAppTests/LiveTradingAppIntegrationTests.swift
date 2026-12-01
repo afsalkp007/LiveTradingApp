@@ -71,6 +71,28 @@ final class LiveTradingAppIntegrationTests: XCTestCase {
         XCTAssertNotNil(view)
     }
 
+    func test_appComposer_whenStoreFailsToOpen_surfacesErrorAndBlocksOrders() async {
+        let loader = IntegrationKlineLoaderStub(candles: [])
+        let stream = IntegrationMarketStreamStub()
+
+        let vm = AppComposer.makeTerminalViewModel(
+            klineLoader: loader,
+            marketStream: stream,
+            makeStore: { throw NSError(domain: "swiftdata", code: 1) }
+        )
+        await vm.start()
+        stream.send(.stateChanged(.connected))
+        await waitUntil { vm.connectionState.isLive }
+        vm.amountText = "100"
+
+        XCTAssertEqual(vm.persistenceErrorMessage, AppComposer.persistenceFailureMessage)
+        XCTAssertFalse(vm.canSubmitOrder)
+
+        await vm.submitOrder()
+        XCTAssertEqual(vm.orderFeedback, .error(AppComposer.persistenceFailureMessage))
+        XCTAssertTrue(vm.trades.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func waitUntil(_ condition: () -> Bool) async {
