@@ -74,6 +74,8 @@ struct PortfolioSummaryCard: View {
             Text(TradingFormatters.formatUSD(summary.totalValueUSD, includeCode: true))
                 .font(.title2.weight(.bold).monospacedDigit())
                 .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
     }
 
@@ -116,3 +118,4 @@ struct PortfolioSummaryCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
+

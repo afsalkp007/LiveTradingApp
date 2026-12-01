@@ -14,10 +14,11 @@ struct CandlestickChartView: View {
     let onSelectTimeframe: (Timeframe) -> Void
     let onRetry: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedDate: Date?
 
     private var visibleCandles: [Candle] {
-        Array(candles.suffix(56))
+        Array(candles.suffix(42))
     }
 
     private var inspectedCandle: Candle? {
@@ -114,6 +115,8 @@ struct CandlestickChartView: View {
     private var candlestickChart: some View {
         let bounds = yBounds
         let dojiThickness = max((bounds.max - bounds.min) * 0.008, 0.5)
+        let xLabelCount = dynamicTypeSize.isAccessibilitySize ? 2 : 4
+        let yLabelCount = dynamicTypeSize.isAccessibilitySize ? 3 : 4
 
         return Chart {
             ForEach(visibleCandles) { candle in
@@ -138,7 +141,7 @@ struct CandlestickChartView: View {
                     x: .value("Time", candle.openTime),
                     yStart: .value("Open", bodyLow),
                     yEnd: .value("Close", bodyHigh),
-                    width: .ratio(0.62)
+                    width: .fixed(6)
                 )
                 .foregroundStyle(color)
                 .cornerRadius(1.5)
@@ -160,7 +163,7 @@ struct CandlestickChartView: View {
         .chartYScale(domain: bounds.min...bounds.max)
         .chartXSelection(value: $selectedDate)
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: yLabelCount)) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                     .foregroundStyle(TradingTheme.border)
                 AxisValueLabel {
@@ -173,7 +176,7 @@ struct CandlestickChartView: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { value in
+            AxisMarks(values: .automatic(desiredCount: xLabelCount)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                     .foregroundStyle(TradingTheme.border.opacity(0.5))
                 AxisValueLabel(format: .dateTime.hour().minute())
@@ -218,3 +221,4 @@ struct CandlestickChartView: View {
         }
     }
 }
+

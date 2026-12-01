@@ -27,9 +27,6 @@ public struct TradingTerminalView: View {
                 .navigationTitle("BTC / USD")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        connectionPill
-                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Button(role: .destructive) {
@@ -43,7 +40,7 @@ public struct TradingTerminalView: View {
                                 Label("Refresh Market Data", systemImage: "arrow.clockwise")
                             }
                         } label: {
-                            Image(systemName: "ellipsis.circle")
+                            Image(systemName: "ellipsis")
                                 .accessibilityLabel("Account actions")
                         }
                     }
@@ -147,35 +144,61 @@ public struct TradingTerminalView: View {
     // MARK: - Header & Status
 
     private var marketTickerHeader: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                priceHeadline
-                Spacer(minLength: 8)
-                if let change = viewModel.sessionChangePercent {
-                    changeBadge(change)
+        VStack(alignment: .leading, spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .center) {
+                        Text("Bitcoin Spot • USD")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 8)
+                        connectionPill
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        priceText
+                        Spacer(minLength: 8)
+                        if let change = viewModel.sessionChangePercent {
+                            changeBadge(change)
+                        }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    connectionPill
+                    Text("Bitcoin Spot • USD")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    priceText
+                    if let change = viewModel.sessionChangePercent {
+                        changeBadge(change)
+                    }
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                priceHeadline
-                if let change = viewModel.sessionChangePercent {
-                    changeBadge(change)
+
+            if let staleMessage = viewModel.stalePriceBannerMessage {
+                HStack(spacing: 8) {
+                    Image(systemName: "antenna.radiowaves.left.and.right.slash")
+                        .foregroundStyle(TradingTheme.warning)
+                    Text(staleMessage)
+                        .font(.caption)
+                        .foregroundStyle(.primary)
                 }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(TradingTheme.warning.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .tradingCard()
     }
 
-    private var priceHeadline: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Bitcoin Spot • USD")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(viewModel.livePriceUSD.map { TradingFormatters.formatUSD($0, includeCode: true) } ?? "--")
-                .font(.title.weight(.bold).monospacedDigit())
-                .foregroundStyle(priceTint)
-                .contentTransition(.numericText())
-        }
+    private var priceText: some View {
+        Text(viewModel.livePriceUSD.map { TradingFormatters.formatUSD($0, includeCode: true) } ?? "--")
+            .font(.title.weight(.bold).monospacedDigit())
+            .foregroundStyle(priceTint)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .contentTransition(.numericText())
     }
 
     private var priceTint: Color {
@@ -223,3 +246,4 @@ public struct TradingTerminalView: View {
         .clipShape(Capsule())
     }
 }
+

@@ -1,0 +1,162 @@
+import SwiftUI
+import TradingDomain
+import TradingPresentation
+import TradingUI
+import XCTest
+
+@MainActor
+final class TradingTerminalSnapshotTests: XCTestCase {
+
+    func test_terminal_lightMode_portrait() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+        let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .light)
+        assert(snapshot: image, named: "terminal_light_portrait")
+    }
+
+    func test_terminal_darkMode_portrait() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+        let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .dark)
+        assert(snapshot: image, named: "terminal_dark_portrait")
+    }
+
+    func test_terminal_reconnectingBanner_darkMode() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .reconnecting(attempt: 2)))
+        let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .dark)
+        assert(snapshot: image, named: "terminal_reconnecting_dark")
+    }
+
+    func test_terminal_dynamicTypeAX3_lightMode() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+        let image = snapshot(
+            for: view,
+            size: CGSize(width: 393, height: 852),
+            interfaceStyle: .light,
+            contentSizeCategory: .accessibilityExtraExtraExtraLarge
+        )
+        assert(snapshot: image, named: "terminal_ax3_light")
+    }
+
+    func test_terminal_landscape_darkMode() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+        let image = snapshot(for: view, size: CGSize(width: 852, height: 393), interfaceStyle: .dark)
+        assert(snapshot: image, named: "terminal_landscape_dark")
+    }
+
+    func test_terminal_iPhoneDuo_unfolded_darkMode() {
+        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+        let image = snapshot(for: view, size: CGSize(width: 820, height: 920), interfaceStyle: .dark)
+        assert(snapshot: image, named: "terminal_iphone_duo_dark")
+    }
+
+    // MARK: - Deterministic Fixtures
+
+    private func makePopulatedViewModel(connectionState: StreamConnectionState) -> TradingTerminalViewModel {
+        let candles = makeSampleCandles()
+        let wallet = WalletBalance(
+            usdBalance: Decimal(string: "5240.00")!,
+            btcBalance: Decimal(string: "0.0525")!
+        )
+        let trades = [
+            ExecutedTrade(
+                id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+                side: .buy,
+                btcQuantity: Decimal(string: "0.0225")!,
+                executionPriceUSD: Decimal(string: "96200.00")!,
+                usdTotal: Decimal(string: "2164.50")!,
+                executedAt: Date(timeIntervalSince1970: 1_700_002_000)
+            ),
+            ExecutedTrade(
+                id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
+                side: .buy,
+                btcQuantity: Decimal(string: "0.0300")!,
+                executionPriceUSD: Decimal(string: "94500.00")!,
+                usdTotal: Decimal(string: "2835.00")!,
+                executedAt: Date(timeIntervalSince1970: 1_700_001_000)
+            )
+        ]
+
+        let store = SnapshotTradingStore(state: TradingAccountState(wallet: wallet, trades: trades))
+        let engine = PaperTradingEngine(store: store)
+        let loader = DeterministicKlineLoader(candles: candles)
+        let stream = DeterministicMarketStream(connectionState: connectionState, tickCandle: candles.last!)
+
+        let vm = TradingTerminalViewModel(
+            klineLoader: loader,
+            marketStream: stream,
+            tradingEngine: engine,
+            initialWallet: wallet,
+            initialTrades: trades,
+            initialCandles: candles,
+            initialLivePriceUSD: candles.last?.close,
+            initialConnectionState: connectionState
+        )
+        vm.amountText = "1000"
+        return vm
+    }
+
+    private func makeSampleCandles() -> [Candle] {
+        let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let closes: [Double] = [
+            94100, 94350, 94200, 94550, 94800, 94620, 94950, 95200,
+            95050, 95400, 95180, 95600, 95900, 95720, 96100, 95880,
+            96250, 96400, 96150, 96580, 96820, 96650, 96940, 97120
+        ]
+        return closes.enumerated().map { index, close in
+            let open = index == 0 ? 93950 : closes[index - 1]
+            let high = max(open, close) + 180
+            let low = min(open, close) - 160
+            let openTime = baseDate.addingTimeInterval(Double(index) * 60)
+            return Candle(
+                openTime: openTime,
+                closeTime: openTime.addingTimeInterval(59),
+                open: Decimal(open),
+                high: Decimal(high),
+                low: Decimal(low),
+                close: Decimal(close),
+                volume: Decimal(12 + index),
+                isClosed: index < closes.count - 1
+            )
+        }
+    }
+}
+
+private final class DeterministicKlineLoader: KlineLoader, @unchecked Sendable {
+    private let candles: [Candle]
+
+    init(candles: [Candle]) {
+        self.candles = candles
+    }
+
+    func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
+        candles
+    }
+}
+
+private final class DeterministicMarketStream: LiveMarketStream, @unchecked Sendable {
+    private let connectionState: StreamConnectionState
+    private let tickCandle: Candle
+
+    init(connectionState: StreamConnectionState, tickCandle: Candle) {
+        self.connectionState = connectionState
+        self.tickCandle = tickCandle
+    }
+
+    func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
+        AsyncStream { continuation in
+            continuation.yield(.stateChanged(connectionState))
+            continuation.yield(.tick(MarketTick(price: tickCandle.close, candle: tickCandle, receivedAt: tickCandle.closeTime)))
+        }
+    }
+}
+
+private actor SnapshotTradingStore: TradingStore {
+    private var state: TradingAccountState?
+
+    init(state: TradingAccountState?) {
+        self.state = state
+    }
+
+    func loadAccountState() async throws -> TradingAccountState? { state }
+    func saveTradeExecution(wallet: WalletBalance, trade: ExecutedTrade) async throws {}
+    func resetAccount(initialWallet: WalletBalance) async throws {}
+}

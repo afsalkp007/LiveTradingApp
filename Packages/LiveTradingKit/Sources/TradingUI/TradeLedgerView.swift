@@ -117,3 +117,4 @@ private struct TradeRowView: View {
         }
     }
 }
+

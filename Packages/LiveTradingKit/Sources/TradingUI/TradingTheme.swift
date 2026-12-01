@@ -68,3 +68,4 @@ extension View {
         modifier(TradingCardModifier())
     }
 }
+
