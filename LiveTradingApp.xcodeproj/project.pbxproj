@@ -1,0 +1,672 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1B3AD4DD423ED5494A986098 /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 5E884F1771145D1CF45E4F23 /* TradingDomain */; };
+		24BC9E33A52BA0E2411B1653 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */; };
+		34674B5FB0D1FD11422B3241 /* TradingNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = D8E4ED4D4AD80DA706B20281 /* TradingNetworking */; };
+		3B1EB711251FB2D8D17A92D2 /* LiveTradingAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AFF99A83FD4592F4ACEA63F /* LiveTradingAppTests.swift */; };
+		67B8048BD0162DE867848B7E /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 075007CB1F864F1971858A31 /* TradingDomain */; };
+		6B00480F313D97CD10D89AD2 /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */; };
+		77FA3BA550DCE7CF09FAA438 /* TradingNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = F9E40A596FEAC66D007B98EB /* TradingNetworking */; };
+		828C3890E7E528464456447B /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */; };
+		9A1386F5B872E4EC90DAB6A9 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7D09E7F47EA422EC0461921D /* TradingUI */; };
+		A146B2C9F533436839C3241D /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5D695075F9B8F2039EB6A242 /* TradingPersistence */; };
+		BDC70BFFC7A59C3C1969A766 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C9139F182BFE9E09ACDA21F /* ContentView.swift */; };
+		C1D787E0678F4449754EF803 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */; };
+		C6829B53D7ACCEEF321390D5 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = E701C55A6EB05CA609022B59 /* TradingPresentation */; };
+		CF5F7081C1381DF234E7BFAF /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AE3672C30469AECAC1C8641 /* TradingUI */; };
+		DE15E0C91EC34F1100AB97DE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */; };
+		E1A62D72F781BF9E92C98261 /* LiveTradingUISnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5499AC2D43910C19B13D38 /* LiveTradingUISnapshotTests.swift */; };
+		E8C787E125EB82B1D020BF81 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = EBF230A63FF04E3916DC1582 /* TradingUI */; };
+		F3DB27360D3E263B010DC137 /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E72A458E6BBE93391F83221 /* MyApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3E1DC360C896BC8E898ED0C0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8C00EB26A270427D027B7289 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7FFD1C10DCC35C71A9F8C612;
+			remoteInfo = LiveTradingApp;
+		};
+		48D627647A2EC697F9477688 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8C00EB26A270427D027B7289 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7FFD1C10DCC35C71A9F8C612;
+			remoteInfo = LiveTradingApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0CBC8BE78E09E63DA6DEA4E2 /* LiveTradingApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LiveTradingApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1AFF99A83FD4592F4ACEA63F /* LiveTradingAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTradingAppTests.swift; sourceTree = "<group>"; };
+		1E72A458E6BBE93391F83221 /* MyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyApp.swift; sourceTree = "<group>"; };
+		23F51FB699BE3FB36D033037 /* LiveTradingKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LiveTradingKit; path = Packages/LiveTradingKit; sourceTree = SOURCE_ROOT; };
+		2C9139F182BFE9E09ACDA21F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9C11C1BF94D63FDE04B23652 /* LiveTradingUISnapshotTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LiveTradingUISnapshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3E9403671150EC5CDCC5357 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		AF5499AC2D43910C19B13D38 /* LiveTradingUISnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTradingUISnapshotTests.swift; sourceTree = "<group>"; };
+		EC41EE9DF49ED51F32EF6C24 /* LiveTradingAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LiveTradingAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		10225B897759CCAF55CC5AF9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67B8048BD0162DE867848B7E /* TradingDomain in Frameworks */,
+				77FA3BA550DCE7CF09FAA438 /* TradingNetworking in Frameworks */,
+				828C3890E7E528464456447B /* TradingPersistence in Frameworks */,
+				24BC9E33A52BA0E2411B1653 /* TradingPresentation in Frameworks */,
+				9A1386F5B872E4EC90DAB6A9 /* TradingUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3B7DE64CE080A691384501BE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B3AD4DD423ED5494A986098 /* TradingDomain in Frameworks */,
+				C1D787E0678F4449754EF803 /* TradingPresentation in Frameworks */,
+				E8C787E125EB82B1D020BF81 /* TradingUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A5163C0298B3698933ED4603 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B00480F313D97CD10D89AD2 /* TradingDomain in Frameworks */,
+				34674B5FB0D1FD11422B3241 /* TradingNetworking in Frameworks */,
+				A146B2C9F533436839C3241D /* TradingPersistence in Frameworks */,
+				C6829B53D7ACCEEF321390D5 /* TradingPresentation in Frameworks */,
+				CF5F7081C1381DF234E7BFAF /* TradingUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2D09A8F1CF47298E87DEBD2B /* LiveTradingAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				1AFF99A83FD4592F4ACEA63F /* LiveTradingAppTests.swift */,
+			);
+			path = LiveTradingAppTests;
+			sourceTree = "<group>";
+		};
+		31D74D9BD158CEC58AEF72D3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0CBC8BE78E09E63DA6DEA4E2 /* LiveTradingApp.app */,
+				EC41EE9DF49ED51F32EF6C24 /* LiveTradingAppTests.xctest */,
+				9C11C1BF94D63FDE04B23652 /* LiveTradingUISnapshotTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		503592AA696B8802A08CFEA8 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A3E9403671150EC5CDCC5357 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		7C894395308443CF327FB970 /* LiveTradingApp */ = {
+			isa = PBXGroup;
+			children = (
+				6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */,
+				2C9139F182BFE9E09ACDA21F /* ContentView.swift */,
+				1E72A458E6BBE93391F83221 /* MyApp.swift */,
+			);
+			path = LiveTradingApp;
+			sourceTree = "<group>";
+		};
+		91AAF33FA42356D0F5049112 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				23F51FB699BE3FB36D033037 /* LiveTradingKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		C4293E5CFB350C24099EF3E4 /* LiveTradingUISnapshotTests */ = {
+			isa = PBXGroup;
+			children = (
+				AF5499AC2D43910C19B13D38 /* LiveTradingUISnapshotTests.swift */,
+			);
+			path = LiveTradingUISnapshotTests;
+			sourceTree = "<group>";
+		};
+		E66A6035B0FA494B5F77C8B2 = {
+			isa = PBXGroup;
+			children = (
+				503592AA696B8802A08CFEA8 /* Config */,
+				7C894395308443CF327FB970 /* LiveTradingApp */,
+				2D09A8F1CF47298E87DEBD2B /* LiveTradingAppTests */,
+				C4293E5CFB350C24099EF3E4 /* LiveTradingUISnapshotTests */,
+				91AAF33FA42356D0F5049112 /* Packages */,
+				31D74D9BD158CEC58AEF72D3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7FFD1C10DCC35C71A9F8C612 /* LiveTradingApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1DDE92B73E485D7AE15342BE /* Build configuration list for PBXNativeTarget "LiveTradingApp" */;
+			buildPhases = (
+				9F95534A5EA0A0CD2A1FF453 /* Sources */,
+				1EB1A7B2890ADFC8DE3D862D /* Resources */,
+				10225B897759CCAF55CC5AF9 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LiveTradingApp;
+			packageProductDependencies = (
+				075007CB1F864F1971858A31 /* TradingDomain */,
+				F9E40A596FEAC66D007B98EB /* TradingNetworking */,
+				C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */,
+				FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */,
+				7D09E7F47EA422EC0461921D /* TradingUI */,
+			);
+			productName = LiveTradingApp;
+			productReference = 0CBC8BE78E09E63DA6DEA4E2 /* LiveTradingApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		980AD0C2284BD966C2FED460 /* LiveTradingAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4861479831AC24AC1BB48DBB /* Build configuration list for PBXNativeTarget "LiveTradingAppTests" */;
+			buildPhases = (
+				155B12FCDB473D2AC6E8CFEC /* Sources */,
+				A5163C0298B3698933ED4603 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B5E80DA6E0A86C48BF88E207 /* PBXTargetDependency */,
+			);
+			name = LiveTradingAppTests;
+			packageProductDependencies = (
+				1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */,
+				D8E4ED4D4AD80DA706B20281 /* TradingNetworking */,
+				5D695075F9B8F2039EB6A242 /* TradingPersistence */,
+				E701C55A6EB05CA609022B59 /* TradingPresentation */,
+				6AE3672C30469AECAC1C8641 /* TradingUI */,
+			);
+			productName = LiveTradingAppTests;
+			productReference = EC41EE9DF49ED51F32EF6C24 /* LiveTradingAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		98345F1C4398562469F4FF98 /* LiveTradingUISnapshotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D639C0E66A0252E6DD5E4525 /* Build configuration list for PBXNativeTarget "LiveTradingUISnapshotTests" */;
+			buildPhases = (
+				62E8F187333508962109DBD7 /* Sources */,
+				3B7DE64CE080A691384501BE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6FFAB4AAECBE3C9D98F8C9AF /* PBXTargetDependency */,
+			);
+			name = LiveTradingUISnapshotTests;
+			packageProductDependencies = (
+				5E884F1771145D1CF45E4F23 /* TradingDomain */,
+				96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */,
+				EBF230A63FF04E3916DC1582 /* TradingUI */,
+			);
+			productName = LiveTradingUISnapshotTests;
+			productReference = 9C11C1BF94D63FDE04B23652 /* LiveTradingUISnapshotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8C00EB26A270427D027B7289 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					7FFD1C10DCC35C71A9F8C612 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					980AD0C2284BD966C2FED460 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					98345F1C4398562469F4FF98 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 70B05CEDF5C0EABA927CDBB7 /* Build configuration list for PBXProject "LiveTradingApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E66A6035B0FA494B5F77C8B2;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				D19827908EE1A17ECE32A3C9 /* XCLocalSwiftPackageReference "Packages/LiveTradingKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 31D74D9BD158CEC58AEF72D3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7FFD1C10DCC35C71A9F8C612 /* LiveTradingApp */,
+				980AD0C2284BD966C2FED460 /* LiveTradingAppTests */,
+				98345F1C4398562469F4FF98 /* LiveTradingUISnapshotTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1EB1A7B2890ADFC8DE3D862D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE15E0C91EC34F1100AB97DE /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		155B12FCDB473D2AC6E8CFEC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3B1EB711251FB2D8D17A92D2 /* LiveTradingAppTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		62E8F187333508962109DBD7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1A62D72F781BF9E92C98261 /* LiveTradingUISnapshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F95534A5EA0A0CD2A1FF453 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BDC70BFFC7A59C3C1969A766 /* ContentView.swift in Sources */,
+				F3DB27360D3E263B010DC137 /* MyApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6FFAB4AAECBE3C9D98F8C9AF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7FFD1C10DCC35C71A9F8C612 /* LiveTradingApp */;
+			targetProxy = 48D627647A2EC697F9477688 /* PBXContainerItemProxy */;
+		};
+		B5E80DA6E0A86C48BF88E207 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7FFD1C10DCC35C71A9F8C612 /* LiveTradingApp */;
+			targetProxy = 3E1DC360C896BC8E898ED0C0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2A6A92A4A978D16A2E8E1CC4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingAppTests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveTradingApp.app/LiveTradingApp";
+			};
+			name = Debug;
+		};
+		390DCB78021985A463D99576 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingUISnapshotTests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveTradingApp.app/LiveTradingApp";
+			};
+			name = Release;
+		};
+		3AB564D71186734BE838CADF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "BTC Paper Trader";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingApp;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Release;
+		};
+		49ABC2C9EF8C87FAA63956DB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "BTC Paper Trader";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingApp;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+			};
+			name = Debug;
+		};
+		58524960E201A0A7757835F1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A3E9403671150EC5CDCC5357 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+			};
+			name = Release;
+		};
+		5CF87B04AD479E1995046B4A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingUISnapshotTests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveTradingApp.app/LiveTradingApp";
+			};
+			name = Debug;
+		};
+		6D97DC1413C383396C4809AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.livetrading.LiveTradingAppTests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LiveTradingApp.app/LiveTradingApp";
+			};
+			name = Release;
+		};
+		EC5106BAABD3563567278C17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A3E9403671150EC5CDCC5357 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1DDE92B73E485D7AE15342BE /* Build configuration list for PBXNativeTarget "LiveTradingApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				49ABC2C9EF8C87FAA63956DB /* Debug */,
+				3AB564D71186734BE838CADF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4861479831AC24AC1BB48DBB /* Build configuration list for PBXNativeTarget "LiveTradingAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2A6A92A4A978D16A2E8E1CC4 /* Debug */,
+				6D97DC1413C383396C4809AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		70B05CEDF5C0EABA927CDBB7 /* Build configuration list for PBXProject "LiveTradingApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC5106BAABD3563567278C17 /* Debug */,
+				58524960E201A0A7757835F1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D639C0E66A0252E6DD5E4525 /* Build configuration list for PBXNativeTarget "LiveTradingUISnapshotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5CF87B04AD479E1995046B4A /* Debug */,
+				390DCB78021985A463D99576 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D19827908EE1A17ECE32A3C9 /* XCLocalSwiftPackageReference "Packages/LiveTradingKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LiveTradingKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		075007CB1F864F1971858A31 /* TradingDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingDomain;
+		};
+		1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingDomain;
+		};
+		5D695075F9B8F2039EB6A242 /* TradingPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingPersistence;
+		};
+		5E884F1771145D1CF45E4F23 /* TradingDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingDomain;
+		};
+		6AE3672C30469AECAC1C8641 /* TradingUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingUI;
+		};
+		7D09E7F47EA422EC0461921D /* TradingUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingUI;
+		};
+		96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingPresentation;
+		};
+		C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingPersistence;
+		};
+		D8E4ED4D4AD80DA706B20281 /* TradingNetworking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingNetworking;
+		};
+		E701C55A6EB05CA609022B59 /* TradingPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingPresentation;
+		};
+		EBF230A63FF04E3916DC1582 /* TradingUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingUI;
+		};
+		F9E40A596FEAC66D007B98EB /* TradingNetworking */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingNetworking;
+		};
+		FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingPresentation;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 8C00EB26A270427D027B7289 /* Project object */;
+}

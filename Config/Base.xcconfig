@@ -1,0 +1,15 @@
+// Shared build configuration (safe to commit)
+// Copy Config/LocalSigning.xcconfig.template to Config/LocalSigning.xcconfig
+// and set your DEVELOPMENT_TEAM locally when running on a physical device.
+
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1
+SWIFT_VERSION = 5.0
+SWIFT_STRICT_CONCURRENCY = complete
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+
+#include? "LocalSigning.xcconfig"
+
