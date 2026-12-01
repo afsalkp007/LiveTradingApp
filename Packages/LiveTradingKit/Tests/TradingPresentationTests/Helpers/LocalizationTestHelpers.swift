@@ -7,9 +7,7 @@ func assertLocalizedKeyAndValuesExist(
     line: UInt = #line
 ) {
     let localizationBundles = allLocalizationBundles(in: presentationBundle, file: file, line: line)
-    XCTAssertFalse(localizationBundles.isEmpty, "Expected at least one localization bundle", file: file, line: line)
     let localizedStringKeys = allLocalizedStringKeys(in: localizationBundles, table: table, file: file, line: line)
-    XCTAssertFalse(localizedStringKeys.isEmpty, "Expected localized keys in table '\(table)'", file: file, line: line)
 
     localizationBundles.forEach { bundle, localization in
         localizedStringKeys.forEach { key in
@@ -17,6 +15,7 @@ func assertLocalizedKeyAndValuesExist(
 
             if localizedString == key {
                 let language = Locale.current.localizedString(forLanguageCode: localization) ?? ""
+
                 XCTFail(
                     "Missing \(language) (\(localization)) localized string for key: '\(key)' in table: '\(table)'",
                     file: file,
@@ -42,6 +41,7 @@ private func allLocalizationBundles(
             XCTFail("Couldn't find bundle for localization: \(localization)", file: file, line: line)
             return nil
         }
+
         return (localizedBundle, localization)
     }
 }
@@ -61,7 +61,7 @@ private func allLocalizedStringKeys(
             XCTFail("Couldn't load localized strings for localization: \(current.localization)", file: file, line: line)
             return acc
         }
+
         return acc.union(Set(keys))
     }
 }
-

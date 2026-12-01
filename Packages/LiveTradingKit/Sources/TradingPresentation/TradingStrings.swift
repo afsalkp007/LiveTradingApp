@@ -160,4 +160,3 @@ public enum TradingStrings {
         String(format: localized(key), locale: Locale(identifier: "en_US"), arguments: arguments)
     }
 }
-
