@@ -25,7 +25,7 @@ public struct TradingTerminalView: View {
                     }
                 }
                 .background(TradingTheme.background.ignoresSafeArea())
-                .navigationTitle("BTC / USD")
+                .navigationTitle(TradingStrings.terminalNavigationTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -33,17 +33,17 @@ public struct TradingTerminalView: View {
                             Button(role: .destructive) {
                                 isResetConfirmationPresented = true
                             } label: {
-                                Label("Reset Paper Account", systemImage: "arrow.counterclockwise")
+                                Label(TradingStrings.actionResetAccount, systemImage: "arrow.counterclockwise")
                             }
                             .disabled(viewModel.persistenceErrorMessage != nil)
                             Button {
                                 Task { await viewModel.retryHistory() }
                             } label: {
-                                Label("Refresh Market Data", systemImage: "arrow.clockwise")
+                                Label(TradingStrings.actionRefreshMarket, systemImage: "arrow.clockwise")
                             }
                         } label: {
                             Image(systemName: "ellipsis")
-                                .accessibilityLabel("Account actions")
+                                .accessibilityLabel(TradingStrings.accountActionsAccessibility)
                         }
                     }
                 }
@@ -57,16 +57,16 @@ public struct TradingTerminalView: View {
             viewModel.handleDidBecomeActive()
         }
         .confirmationDialog(
-            "Reset Paper Account?",
+            TradingStrings.resetDialogTitle,
             isPresented: $isResetConfirmationPresented,
             titleVisibility: .visible
         ) {
-            Button("Reset to $10,000.00 USD", role: .destructive) {
+            Button(TradingStrings.resetDialogConfirm, role: .destructive) {
                 Task { await viewModel.resetAccount() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(TradingStrings.resetDialogCancel, role: .cancel) {}
         } message: {
-            Text("This clears your local trade ledger and restores your starting balance of $10,000.00 USD and 0 BTC.")
+            Text(TradingStrings.resetDialogMessage)
         }
     }
 
@@ -173,7 +173,7 @@ public struct TradingTerminalView: View {
             ViewThatFits(in: .horizontal) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .center) {
-                        Text("Bitcoin Spot • USD")
+                        Text(TradingStrings.marketPairSubtitle)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                         Spacer(minLength: 8)
@@ -189,7 +189,7 @@ public struct TradingTerminalView: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     connectionPill
-                    Text("Bitcoin Spot • USD")
+                    Text(TradingStrings.marketPairSubtitle)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     priceText
@@ -248,13 +248,13 @@ public struct TradingTerminalView: View {
     private var connectionPill: some View {
         let (label, color): (String, Color) = switch viewModel.connectionState {
         case .connected:
-            ("Live", TradingTheme.bullish)
+            (TradingStrings.streamStatusLive, TradingTheme.bullish)
         case .connecting:
-            ("Connecting", TradingTheme.accent)
+            (TradingStrings.streamStatusConnecting, TradingTheme.accent)
         case .reconnecting:
-            ("Reconnecting", TradingTheme.warning)
+            (TradingStrings.streamStatusReconnecting, TradingTheme.warning)
         case .disconnected, .failed:
-            ("Offline", TradingTheme.bearish)
+            (TradingStrings.streamStatusOffline, TradingTheme.bearish)
         }
 
         return HStack(spacing: 6) {

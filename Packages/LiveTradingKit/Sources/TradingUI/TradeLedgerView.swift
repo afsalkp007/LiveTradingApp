@@ -9,7 +9,7 @@ struct TradeLedgerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Trade Ledger")
+                Text(TradingStrings.ledgerTitle)
                     .font(.headline)
                 Spacer()
                 Text("\(trades.count)")
@@ -39,9 +39,9 @@ struct TradeLedgerView: View {
             Image(systemName: "list.bullet.rectangle.portrait")
                 .font(.title2)
                 .foregroundStyle(.secondary)
-            Text("No paper trades yet")
+            Text(TradingStrings.ledgerEmptyTitle)
                 .font(.subheadline.weight(.semibold))
-            Text("Execute a Buy or Sell market order to record your first simulated trade locally.")
+            Text(TradingStrings.ledgerEmptySubtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -59,7 +59,7 @@ private struct TradeRowView: View {
     }
 
     private var sideLabel: String {
-        trade.side == .buy ? "BUY" : "SELL"
+        trade.side == .buy ? TradingStrings.ledgerSideBuy : TradingStrings.ledgerSideSell
     }
 
     var body: some View {
@@ -101,7 +101,7 @@ private struct TradeRowView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(TradingFormatters.formatBTC(trade.btcQuantity))
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-            Text("@ \(TradingFormatters.formatUSD(trade.executionPriceUSD, includeCode: true))")
+            Text(TradingStrings.ledgerAtPrice(TradingFormatters.formatUSD(trade.executionPriceUSD, includeCode: true)))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
         }

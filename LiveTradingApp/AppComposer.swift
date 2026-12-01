@@ -8,7 +8,9 @@ import TradingUI
 /// Composition root assembling networking, persistence, trading engine, and UI modules.
 @MainActor
 enum AppComposer {
-    static let persistenceFailureMessage = "Saved paper account could not be opened. Buy and sell are disabled so existing balances are not overwritten."
+    static var persistenceFailureMessage: String {
+        TradingStrings.persistenceUnavailableError
+    }
 
     static func makeRootView(storeURL: URL? = nil, inMemory: Bool = false) -> TradingTerminalView {
         let viewModel = makeTerminalViewModel(storeURL: storeURL, inMemory: inMemory)

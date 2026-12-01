@@ -31,32 +31,32 @@ struct PortfolioSummaryCard: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     walletTile(
-                        title: "USD Wallet",
+                        title: TradingStrings.walletUSDTitle,
                         value: TradingFormatters.formatUSD(summary.usdBalance, includeCode: true),
-                        subtitle: "Available cash",
+                        subtitle: TradingStrings.walletUSDSubtitle,
                         systemImage: "dollarsign.circle.fill",
                         tint: TradingTheme.accent
                     )
                     walletTile(
-                        title: "BTC Wallet",
+                        title: TradingStrings.walletBTCTitle,
                         value: TradingFormatters.formatBTC(summary.btcBalance),
-                        subtitle: "≈ \(TradingFormatters.formatUSD(summary.btcValuationUSD))",
+                        subtitle: TradingStrings.walletBTCApproxValuation(TradingFormatters.formatUSD(summary.btcValuationUSD)),
                         systemImage: "bitcoinsign.circle.fill",
                         tint: TradingTheme.warning
                     )
                 }
                 VStack(spacing: 10) {
                     walletTile(
-                        title: "USD Wallet",
+                        title: TradingStrings.walletUSDTitle,
                         value: TradingFormatters.formatUSD(summary.usdBalance, includeCode: true),
-                        subtitle: "Available cash",
+                        subtitle: TradingStrings.walletUSDSubtitle,
                         systemImage: "dollarsign.circle.fill",
                         tint: TradingTheme.accent
                     )
                     walletTile(
-                        title: "BTC Wallet",
+                        title: TradingStrings.walletBTCTitle,
                         value: TradingFormatters.formatBTC(summary.btcBalance),
-                        subtitle: "≈ \(TradingFormatters.formatUSD(summary.btcValuationUSD))",
+                        subtitle: TradingStrings.walletBTCApproxValuation(TradingFormatters.formatUSD(summary.btcValuationUSD)),
                         systemImage: "bitcoinsign.circle.fill",
                         tint: TradingTheme.warning
                     )
@@ -68,7 +68,7 @@ struct PortfolioSummaryCard: View {
 
     private var totalValueBlock: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Total Portfolio Value")
+            Text(TradingStrings.portfolioTotalValueTitle)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
             Text(TradingFormatters.formatUSD(summary.totalValueUSD, includeCode: true))

@@ -50,7 +50,7 @@ struct CandlestickChartView: View {
                         .font(.caption)
                         .foregroundStyle(.primary)
                     Spacer(minLength: 4)
-                    Button("Retry", action: onRetry)
+                    Button(TradingStrings.actionRetry, action: onRetry)
                         .font(.caption.weight(.semibold))
                 }
                 .padding(10)
@@ -87,7 +87,7 @@ struct CandlestickChartView: View {
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Timeframe \(timeframe.displayTitle)")
+                    .accessibilityLabel(TradingStrings.chartTimeframeAccessibility(timeframe.displayTitle))
                 }
             }
         }
@@ -104,7 +104,7 @@ struct CandlestickChartView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Retry") {
+                Button(TradingStrings.actionRetry) {
                     onRetry()
                 }
                 .buttonStyle(.borderedProminent)
@@ -113,13 +113,13 @@ struct CandlestickChartView: View {
         } else if isLoading && visibleCandles.isEmpty {
             VStack(spacing: 10) {
                 ProgressView()
-                Text("Loading BTC/USD candlesticks…")
+                Text(TradingStrings.chartLoading)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if visibleCandles.isEmpty {
-            Text("No candlestick data available")
+            Text(TradingStrings.chartEmpty)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -205,19 +205,19 @@ struct CandlestickChartView: View {
     private func ohlcInspector(for candle: Candle) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                ohlcCell("O", candle.open)
-                ohlcCell("H", candle.high)
-                ohlcCell("L", candle.low)
-                ohlcCell("C", candle.close)
+                ohlcCell(TradingStrings.ohlcOpenLabel, candle.open)
+                ohlcCell(TradingStrings.ohlcHighLabel, candle.high)
+                ohlcCell(TradingStrings.ohlcLowLabel, candle.low)
+                ohlcCell(TradingStrings.ohlcCloseLabel, candle.close)
             }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 12) {
-                    ohlcCell("O", candle.open)
-                    ohlcCell("H", candle.high)
+                    ohlcCell(TradingStrings.ohlcOpenLabel, candle.open)
+                    ohlcCell(TradingStrings.ohlcHighLabel, candle.high)
                 }
                 HStack(spacing: 12) {
-                    ohlcCell("L", candle.low)
-                    ohlcCell("C", candle.close)
+                    ohlcCell(TradingStrings.ohlcLowLabel, candle.low)
+                    ohlcCell(TradingStrings.ohlcCloseLabel, candle.close)
                 }
             }
         }
