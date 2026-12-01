@@ -1,31 +1,25 @@
 import Foundation
 import TradingDomain
 
-public enum RemoteKlineError: Error, Equatable, Sendable {
-    case invalidURL
-    case connectivity
-    case invalidData
-}
-
 /// Maps Binance `/api/v3/klines` REST payloads into domain `Candle` models.
 public enum BinanceKlineMapper {
     public static func map(_ data: Data, from response: HTTPURLResponse) throws -> [Candle] {
         guard response.statusCode == 200 else {
-            throw RemoteKlineError.invalidData
+            throw KlineLoadFailure.unacceptableStatus(response.statusCode)
         }
 
         let rawObject: Any
         do {
             rawObject = try JSONSerialization.jsonObject(with: data)
         } catch {
-            throw RemoteKlineError.invalidData
+            throw KlineLoadFailure.invalidData
         }
 
         guard let rows = rawObject as? [[Any]] else {
-            throw RemoteKlineError.invalidData
+            throw KlineLoadFailure.invalidData
         }
 
-        return try rows.map { row in
+        let candles = try rows.map { row in
             guard row.count >= 7,
                   let openTimeMs = numericInt64(row[0]),
                   let openString = row[1] as? String,
@@ -40,7 +34,7 @@ public enum BinanceKlineMapper {
                   let close = Decimal(string: closeString),
                   let volume = Decimal(string: volumeString)
             else {
-                throw RemoteKlineError.invalidData
+                throw KlineLoadFailure.invalidData
             }
 
             return Candle(
@@ -55,6 +49,20 @@ public enum BinanceKlineMapper {
             )
         }
         .sorted { $0.openTime < $1.openTime }
+
+        let lastIndex = candles.count - 1
+        return candles.enumerated().map { index, candle in
+            Candle(
+                openTime: candle.openTime,
+                closeTime: candle.closeTime,
+                open: candle.open,
+                high: candle.high,
+                low: candle.low,
+                close: candle.close,
+                volume: candle.volume,
+                isClosed: index < lastIndex
+            )
+        }
     }
 
     private static func numericInt64(_ value: Any) -> Int64? {
@@ -86,7 +94,7 @@ public final class RemoteKlineLoader: KlineLoader {
             URLQueryItem(name: "limit", value: String(limit))
         ]
         guard let url = components?.url else {
-            throw RemoteKlineError.invalidURL
+            throw KlineLoadFailure.invalidRequest
         }
 
         let data: Data
@@ -94,7 +102,7 @@ public final class RemoteKlineLoader: KlineLoader {
         do {
             (data, response) = try await client.get(from: url)
         } catch {
-            throw RemoteKlineError.connectivity
+            throw KlineLoadFailure.connectivity
         }
 
         return try BinanceKlineMapper.map(data, from: response)

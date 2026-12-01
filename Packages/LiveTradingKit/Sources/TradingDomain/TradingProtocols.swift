@@ -1,5 +1,13 @@
 import Foundation
 
+/// Failures while loading historical candlesticks from the public market-data API.
+public enum KlineLoadFailure: Error, Equatable, Sendable {
+    case invalidRequest
+    case connectivity
+    case invalidData
+    case unacceptableStatus(Int)
+}
+
 /// Loads historical candlestick data via REST.
 public protocol KlineLoader: Sendable {
     func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle]

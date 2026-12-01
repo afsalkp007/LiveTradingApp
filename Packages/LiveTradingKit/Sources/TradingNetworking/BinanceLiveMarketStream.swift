@@ -141,6 +141,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
     private let baseStreamURL: URL
     private let reconnectDelay: @Sendable (Int) -> Duration
     private let maxReconnectAttempts: Int?
+    private let stallTimeout: Duration
 
     public init(
         socketFactory: WebSocketTaskFactory = URLSessionWebSocketFactory(),
@@ -149,12 +150,14 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
             let seconds = min(30, Int(pow(2.0, Double(max(0, attempt - 1)))))
             return .seconds(seconds)
         },
-        maxReconnectAttempts: Int? = nil
+        maxReconnectAttempts: Int? = nil,
+        stallTimeout: Duration = .seconds(15)
     ) {
         self.socketFactory = socketFactory
         self.baseStreamURL = baseStreamURL
         self.reconnectDelay = reconnectDelay
         self.maxReconnectAttempts = maxReconnectAttempts
+        self.stallTimeout = stallTimeout
     }
 
     public func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
@@ -178,7 +181,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                     do {
                         var announcedConnected = false
                         while !Task.isCancelled {
-                            let message = try await task.receive()
+                            let message = try await receiveMessage(from: task, timeout: stallTimeout)
                             if !announcedConnected {
                                 announcedConnected = true
                                 attempt = 0
@@ -215,5 +218,60 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
             }
         }
     }
+
+    /// Waits for the next socket message, or throws `StreamStall` when the feed goes quiet.
+    private func receiveMessage(from task: WebSocketTasking, timeout: Duration) async throws -> URLSessionWebSocketTask.Message {
+        try await withThrowingTaskGroup(of: ReceiveRace.self) { group in
+            group.addTask {
+                do {
+                    let message = try await task.receive()
+                    switch message {
+                    case .string(let text):
+                        return .text(text)
+                    case .data(let data):
+                        return .bytes(data)
+                    @unknown default:
+                        return .ignored
+                    }
+                } catch is CancellationError {
+                    return .cancelled
+                }
+            }
+            group.addTask {
+                try? await Task.sleep(for: timeout)
+                if Task.isCancelled { return .cancelled }
+                return .stalled
+            }
+
+            defer { group.cancelAll() }
+
+            while let race = try await group.next() {
+                switch race {
+                case .text(let text):
+                    return .string(text)
+                case .bytes(let data):
+                    return .data(data)
+                case .ignored:
+                    return .string("")
+                case .stalled:
+                    throw StreamStall()
+                case .cancelled:
+                    continue
+                }
+            }
+
+            throw CancellationError()
+        }
+    }
+}
+
+private struct StreamStall: Error {}
+
+private enum ReceiveRace: Sendable {
+    case text(String)
+    case bytes(Data)
+    case ignored
+    case stalled
+    case cancelled
 }
 

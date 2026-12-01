@@ -23,23 +23,23 @@ final class RemoteKlineLoaderTests: XCTestCase {
         do {
             _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
             XCTFail("Expected connectivity error")
-        } catch let error as RemoteKlineError {
+        } catch let error as KlineLoadFailure {
             XCTAssertEqual(error, .connectivity)
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
     }
 
-    func test_loadKlines_deliversInvalidDataOnNon200HTTPResponse() async {
-        for code in [199, 201, 400, 429, 500] {
+    func test_loadKlines_deliversUnacceptableStatusOnNon200HTTPResponse() async {
+        for code in [199, 201, 400, 429, 451, 500] {
             let client = HTTPClientStub(result: .success((Data("[]".utf8), makeResponse(statusCode: code))))
             let sut = RemoteKlineLoader(client: client)
 
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
-                XCTFail("Expected invalidData for status \(code)")
-            } catch let error as RemoteKlineError {
-                XCTAssertEqual(error, .invalidData)
+                XCTFail("Expected unacceptableStatus(\(code))")
+            } catch let error as KlineLoadFailure {
+                XCTAssertEqual(error, .unacceptableStatus(code))
             } catch {
                 XCTFail("Unexpected error: \(error)")
             }
@@ -60,7 +60,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
                 XCTFail("Expected invalidData")
-            } catch let error as RemoteKlineError {
+            } catch let error as KlineLoadFailure {
                 XCTAssertEqual(error, .invalidData)
             } catch {
                 XCTFail("Unexpected error: \(error)")
@@ -68,7 +68,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
         }
     }
 
-    func test_loadKlines_mapsValidJSONToSortedCandlesWithExactDecimals() async throws {
+    func test_loadKlines_mapsValidJSONToSortedCandlesWithOnlyLastCandleOpen() async throws {
         let json = """
         [
           [
@@ -116,6 +116,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
         XCTAssertEqual(candles[0].volume, Decimal(string: "8.5")!)
         XCTAssertTrue(candles[0].isClosed)
         XCTAssertEqual(candles[1].openTime, Date(timeIntervalSince1970: 1_700_000_060))
+        XCTAssertFalse(candles[1].isClosed)
     }
 
     // MARK: - Helpers
@@ -143,4 +144,3 @@ private final class HTTPClientStub: HTTPClient, @unchecked Sendable {
         return try result.get()
     }
 }
-

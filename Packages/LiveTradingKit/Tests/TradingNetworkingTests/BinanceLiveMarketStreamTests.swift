@@ -115,6 +115,35 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
         XCTAssertEqual(receivedTick?.price, Decimal(string: "96000.00")!)
     }
 
+    func test_streamKlines_reconnectsWhenSocketStallsWithoutMessages() async {
+        let quietSocket = WebSocketTaskStub(script: [])
+        let recoveredPayload = makeKlinePayload(close: "96250.00", eventTimeMs: 1700000004000)
+        let recoveredSocket = WebSocketTaskStub(script: [
+            .message(.string(recoveredPayload))
+        ])
+
+        let factory = WebSocketFactoryStub(sockets: [quietSocket, recoveredSocket])
+        let sut = BinanceLiveMarketStream(
+            socketFactory: factory,
+            reconnectDelay: { _ in .nanoseconds(0) },
+            maxReconnectAttempts: 1,
+            stallTimeout: .milliseconds(30)
+        )
+
+        var events: [MarketStreamEvent] = []
+        for await event in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {
+            events.append(event)
+            if case .tick = event { break }
+        }
+
+        XCTAssertTrue(events.contains(.stateChanged(.reconnecting(attempt: 1))))
+        XCTAssertTrue(quietSocket.wasCancelled)
+        guard case .tick(let tick)? = events.last else {
+            return XCTFail("Expected tick after stall recovery, got \(events)")
+        }
+        XCTAssertEqual(tick.price, Decimal(string: "96250.00")!)
+    }
+
     // MARK: - Helpers
 
     private func makeKlinePayload(close: String, eventTimeMs: Int64) -> String {
@@ -172,6 +201,10 @@ private final class WebSocketTaskStub: WebSocketTasking, @unchecked Sendable {
     private var script: [Step]
     private(set) var resumed = false
     private(set) var cancelled = false
+
+    var wasCancelled: Bool {
+        lock.withLock { cancelled }
+    }
 
     init(script: [Step]) {
         self.script = script
