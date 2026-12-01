@@ -162,6 +162,86 @@ final class TradingTerminalViewModelTests: XCTestCase {
         XCTAssertTrue(sut.trades.isEmpty)
     }
 
+    func test_historyFailures_mapToDistinctUserFacingMessages() async {
+        let cases: [(KlineLoadFailure, String)] = [
+            (.connectivity, "No connection. Historical BTC/USD candles could not be loaded."),
+            (.invalidData, "Historical BTC/USD candles were unreadable."),
+            (.unacceptableStatus(429), "Binance rate limit reached. Try again shortly."),
+            (.unacceptableStatus(451), "Market data is unavailable in this region."),
+            (.unacceptableStatus(503), "Binance market data is temporarily unavailable.")
+        ]
+
+        for (failure, expectedMessage) in cases {
+            let loader = KlineLoaderStub(result: .failure(failure))
+            let sut = makeSUT(loader: loader, stream: LiveMarketStreamStub())
+            await sut.start()
+            XCTAssertEqual(sut.historyErrorMessage, expectedMessage)
+        }
+    }
+
+    func test_selectTimeframe_setsConnectionStateToConnectingBeforeNewStreamTicks() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 95_000)
+        let loader = KlineLoaderStub(result: .success([c1]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        await sut.start()
+        stream.send(.stateChanged(.connected))
+        await waitUntil { sut.connectionState.isLive }
+        sut.amountText = "500"
+        XCTAssertTrue(sut.canSubmitOrder)
+
+        await sut.selectTimeframe(.fifteenMinutes)
+
+        XCTAssertEqual(sut.connectionState, .connecting)
+        XCTAssertFalse(sut.canSubmitOrder)
+    }
+
+    func test_handleDidBecomeActive_resubscribesOnlyAfterStart() async {
+        let loader = KlineLoaderStub(result: .success([makeCandle(offsetSeconds: 0, close: 95_000)]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        sut.handleDidBecomeActive()
+        XCTAssertTrue(stream.streamedTimeframes.isEmpty)
+
+        await sut.start()
+        XCTAssertEqual(stream.streamedTimeframes, [.oneMinute])
+
+        sut.handleDidBecomeActive()
+        XCTAssertEqual(stream.streamedTimeframes, [.oneMinute, .oneMinute])
+        XCTAssertEqual(sut.connectionState, .connecting)
+    }
+
+    func test_persistenceErrorMessage_disablesOrdersAndReset() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
+        let loader = KlineLoaderStub(result: .success([c1]))
+        let stream = LiveMarketStreamStub()
+        let engine = PaperTradingEngine(store: InMemoryTradingStoreStub())
+        let errorMessage = "Saved paper account could not be opened."
+        let sut = TradingTerminalViewModel(
+            klineLoader: loader,
+            marketStream: stream,
+            tradingEngine: engine,
+            persistenceErrorMessage: errorMessage
+        )
+
+        await sut.start()
+        stream.send(.stateChanged(.connected))
+        stream.send(.tick(MarketTick(price: 100_000, candle: c1, receivedAt: Date())))
+        await waitUntil { sut.connectionState.isLive }
+
+        sut.amountText = "500"
+        XCTAssertFalse(sut.canSubmitOrder)
+
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(errorMessage))
+        XCTAssertTrue(sut.trades.isEmpty)
+
+        await sut.resetAccount()
+        XCTAssertEqual(sut.orderFeedback, .error(errorMessage))
+    }
+
     // MARK: - Helpers
 
     private func waitUntil(_ condition: () -> Bool) async {

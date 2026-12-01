@@ -77,6 +77,7 @@ public final class TradingTerminalViewModel {
 
     public private(set) var isSubmittingOrder = false
     public var orderFeedback: OrderFeedback?
+    public private(set) var persistenceErrorMessage: String?
 
     public init(
         klineLoader: KlineLoader,
@@ -86,7 +87,8 @@ public final class TradingTerminalViewModel {
         initialTrades: [ExecutedTrade] = [],
         initialCandles: [Candle] = [],
         initialLivePriceUSD: Decimal? = nil,
-        initialConnectionState: StreamConnectionState = .disconnected
+        initialConnectionState: StreamConnectionState = .disconnected,
+        persistenceErrorMessage: String? = nil
     ) {
         self.klineLoader = klineLoader
         self.marketStream = marketStream
@@ -96,6 +98,7 @@ public final class TradingTerminalViewModel {
         self.candles = initialCandles
         self.livePriceUSD = initialLivePriceUSD ?? initialCandles.last?.close
         self.connectionState = initialConnectionState
+        self.persistenceErrorMessage = persistenceErrorMessage
     }
 
     deinit {
@@ -176,7 +179,8 @@ public final class TradingTerminalViewModel {
     }
 
     public var canSubmitOrder: Bool {
-        guard connectionState.isLive,
+        guard persistenceErrorMessage == nil,
+              connectionState.isLive,
               let price = livePriceUSD, price > 0,
               parsedAmount != nil,
               validationWarning == nil,
@@ -198,13 +202,21 @@ public final class TradingTerminalViewModel {
 
     public func startIfNeeded() async {
         guard !hasStarted else { return }
-        hasStarted = true
         await start()
     }
 
     public func start() async {
-        await loadPersistedAccount()
+        hasStarted = true
+        if persistenceErrorMessage == nil {
+            await loadPersistedAccount()
+        }
         await reloadMarketData(for: selectedTimeframe)
+    }
+
+    /// Drops a socket that iOS may have suspended and subscribes again.
+    public func handleDidBecomeActive() {
+        guard hasStarted else { return }
+        startMarketStream(for: selectedTimeframe)
     }
 
     public func retryHistory() async {
@@ -250,6 +262,10 @@ public final class TradingTerminalViewModel {
     }
 
     public func submitOrder() async {
+        if let persistenceErrorMessage {
+            orderFeedback = .error(persistenceErrorMessage)
+            return
+        }
         guard connectionState.isLive, let price = livePriceUSD, price > 0 else {
             orderFeedback = .error("Live WebSocket price unavailable.")
             return
@@ -283,6 +299,10 @@ public final class TradingTerminalViewModel {
     }
 
     public func resetAccount() async {
+        if let persistenceErrorMessage {
+            orderFeedback = .error(persistenceErrorMessage)
+            return
+        }
         do {
             let reset = try await tradingEngine.resetAccount()
             wallet = reset.wallet
@@ -321,6 +341,8 @@ public final class TradingTerminalViewModel {
             if livePriceUSD == nil {
                 livePriceUSD = loaded.last?.close
             }
+        } catch let error as KlineLoadFailure {
+            historyErrorMessage = Self.describe(error)
         } catch {
             historyErrorMessage = "Unable to load historical BTC/USD candles. Check your connection."
         }
@@ -328,6 +350,7 @@ public final class TradingTerminalViewModel {
     }
 
     private func startMarketStream(for timeframe: Timeframe) {
+        connectionState = .connecting
         let stream = marketStream.streamKlines(symbol: symbol, interval: timeframe)
         let task = Task { [weak self] in
             for await event in stream {
@@ -372,6 +395,25 @@ public final class TradingTerminalViewModel {
             }
         } else {
             candles = [candle]
+        }
+    }
+
+    private static func describe(_ error: KlineLoadFailure) -> String {
+        switch error {
+        case .invalidRequest:
+            return "Historical BTC/USD candles could not be requested."
+        case .connectivity:
+            return "No connection. Historical BTC/USD candles could not be loaded."
+        case .invalidData:
+            return "Historical BTC/USD candles were unreadable."
+        case .unacceptableStatus(429):
+            return "Binance rate limit reached. Try again shortly."
+        case .unacceptableStatus(451):
+            return "Market data is unavailable in this region."
+        case .unacceptableStatus(let code) where (500...599).contains(code):
+            return "Binance market data is temporarily unavailable."
+        case .unacceptableStatus(let code):
+            return "Historical BTC/USD candles could not be loaded (HTTP \(code))."
         }
     }
 

@@ -42,6 +42,22 @@ struct CandlestickChartView: View {
         VStack(alignment: .leading, spacing: 12) {
             timeframeBar
 
+            if let errorMessage, !visibleCandles.isEmpty {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(TradingTheme.warning)
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: 4)
+                    Button("Retry", action: onRetry)
+                        .font(.caption.weight(.semibold))
+                }
+                .padding(10)
+                .background(TradingTheme.warning.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
             if let inspectedCandle {
                 ohlcInspector(for: inspectedCandle)
             }

@@ -4,6 +4,7 @@ import TradingPresentation
 
 /// Root trading simulator interface adapting across Portrait, Landscape, and iPhone Duo viewports.
 public struct TradingTerminalView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: TradingTerminalViewModel
     @State private var isResetConfirmationPresented = false
 
@@ -34,6 +35,7 @@ public struct TradingTerminalView: View {
                             } label: {
                                 Label("Reset Paper Account", systemImage: "arrow.counterclockwise")
                             }
+                            .disabled(viewModel.persistenceErrorMessage != nil)
                             Button {
                                 Task { await viewModel.retryHistory() }
                             } label: {
@@ -49,6 +51,10 @@ public struct TradingTerminalView: View {
         }
         .task {
             await viewModel.startIfNeeded()
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            viewModel.handleDidBecomeActive()
         }
         .confirmationDialog(
             "Reset Paper Account?",
@@ -69,6 +75,7 @@ public struct TradingTerminalView: View {
     private var compactTerminalLayout: some View {
         ScrollView {
             VStack(spacing: 14) {
+                persistenceBanner
                 marketTickerHeader
 
                 CandlestickChartView(
@@ -105,6 +112,7 @@ public struct TradingTerminalView: View {
         return HStack(alignment: .top, spacing: 16) {
             ScrollView {
                 VStack(spacing: 14) {
+                    persistenceBanner
                     marketTickerHeader
 
                     CandlestickChartView(
@@ -142,6 +150,23 @@ public struct TradingTerminalView: View {
     }
 
     // MARK: - Header & Status
+
+    @ViewBuilder
+    private var persistenceBanner: some View {
+        if let message = viewModel.persistenceErrorMessage {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: "externaldrive.badge.exclamationmark")
+                    .foregroundStyle(TradingTheme.bearish)
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.primary)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(TradingTheme.bearish.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+    }
 
     private var marketTickerHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
