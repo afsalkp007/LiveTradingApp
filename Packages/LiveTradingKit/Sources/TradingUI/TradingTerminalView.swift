@@ -1,0 +1,225 @@
+import SwiftUI
+import TradingDomain
+import TradingPresentation
+
+/// Root trading simulator interface adapting across Portrait, Landscape, and iPhone Duo viewports.
+public struct TradingTerminalView: View {
+    @State private var viewModel: TradingTerminalViewModel
+    @State private var isResetConfirmationPresented = false
+
+    public init(viewModel: TradingTerminalViewModel) {
+        self._viewModel = State(initialValue: viewModel)
+    }
+
+    public var body: some View {
+        GeometryReader { geometry in
+            let isSplitLayout = geometry.size.width >= 640
+
+            NavigationStack {
+                Group {
+                    if isSplitLayout {
+                        splitTerminalLayout(totalHeight: geometry.size.height)
+                    } else {
+                        compactTerminalLayout
+                    }
+                }
+                .background(TradingTheme.background.ignoresSafeArea())
+                .navigationTitle("BTC / USD")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        connectionPill
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            Button(role: .destructive) {
+                                isResetConfirmationPresented = true
+                            } label: {
+                                Label("Reset Paper Account", systemImage: "arrow.counterclockwise")
+                            }
+                            Button {
+                                Task { await viewModel.retryHistory() }
+                            } label: {
+                                Label("Refresh Market Data", systemImage: "arrow.clockwise")
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .accessibilityLabel("Account actions")
+                        }
+                    }
+                }
+            }
+        }
+        .task {
+            await viewModel.startIfNeeded()
+        }
+        .confirmationDialog(
+            "Reset Paper Account?",
+            isPresented: $isResetConfirmationPresented,
+            titleVisibility: .visible
+        ) {
+            Button("Reset to $10,000.00 USD", role: .destructive) {
+                Task { await viewModel.resetAccount() }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This clears your local trade ledger and restores your starting balance of $10,000.00 USD and 0 BTC.")
+        }
+    }
+
+    // MARK: - Adaptive Layouts
+
+    private var compactTerminalLayout: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                marketTickerHeader
+
+                CandlestickChartView(
+                    candles: viewModel.candles,
+                    livePriceUSD: viewModel.livePriceUSD,
+                    selectedTimeframe: viewModel.selectedTimeframe,
+                    isLoading: viewModel.isLoadingHistory,
+                    errorMessage: viewModel.historyErrorMessage,
+                    chartHeight: 240,
+                    onSelectTimeframe: { timeframe in
+                        Task { await viewModel.selectTimeframe(timeframe) }
+                    },
+                    onRetry: {
+                        Task { await viewModel.retryHistory() }
+                    }
+                )
+
+                PortfolioSummaryCard(summary: viewModel.portfolio)
+
+                OrderTicketView(viewModel: viewModel)
+
+                TradeLedgerView(trades: viewModel.trades)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// Two-pane layout optimized for iPhone Duo unfolded and iPhone Landscape.
+    private func splitTerminalLayout(totalHeight: CGFloat) -> some View {
+        let chartHeight = max(180, min(320, totalHeight * 0.42))
+
+        return HStack(alignment: .top, spacing: 16) {
+            ScrollView {
+                VStack(spacing: 14) {
+                    marketTickerHeader
+
+                    CandlestickChartView(
+                        candles: viewModel.candles,
+                        livePriceUSD: viewModel.livePriceUSD,
+                        selectedTimeframe: viewModel.selectedTimeframe,
+                        isLoading: viewModel.isLoadingHistory,
+                        errorMessage: viewModel.historyErrorMessage,
+                        chartHeight: chartHeight,
+                        onSelectTimeframe: { timeframe in
+                            Task { await viewModel.selectTimeframe(timeframe) }
+                        },
+                        onRetry: {
+                            Task { await viewModel.retryHistory() }
+                        }
+                    )
+
+                    PortfolioSummaryCard(summary: viewModel.portfolio)
+                }
+                .padding(.vertical, 12)
+            }
+            .frame(maxWidth: .infinity)
+
+            ScrollView {
+                VStack(spacing: 14) {
+                    OrderTicketView(viewModel: viewModel)
+                    TradeLedgerView(trades: viewModel.trades)
+                }
+                .padding(.vertical, 12)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    // MARK: - Header & Status
+
+    private var marketTickerHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                priceHeadline
+                Spacer(minLength: 8)
+                if let change = viewModel.sessionChangePercent {
+                    changeBadge(change)
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                priceHeadline
+                if let change = viewModel.sessionChangePercent {
+                    changeBadge(change)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tradingCard()
+    }
+
+    private var priceHeadline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Bitcoin Spot • USD")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(viewModel.livePriceUSD.map { TradingFormatters.formatUSD($0, includeCode: true) } ?? "--")
+                .font(.title.weight(.bold).monospacedDigit())
+                .foregroundStyle(priceTint)
+                .contentTransition(.numericText())
+        }
+    }
+
+    private var priceTint: Color {
+        switch viewModel.priceDirection {
+        case .up: return TradingTheme.bullish
+        case .down: return TradingTheme.bearish
+        case .neutral: return .primary
+        }
+    }
+
+    private func changeBadge(_ change: Decimal) -> some View {
+        let color = change >= 0 ? TradingTheme.bullish : TradingTheme.bearish
+        return Text(TradingFormatters.formatSignedPercent(change))
+            .font(.subheadline.weight(.bold).monospacedDigit())
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(color.opacity(0.12))
+            .clipShape(Capsule())
+    }
+
+    private var connectionPill: some View {
+        let (label, color): (String, Color) = switch viewModel.connectionState {
+        case .connected:
+            ("Live", TradingTheme.bullish)
+        case .connecting:
+            ("Connecting", TradingTheme.accent)
+        case .reconnecting:
+            ("Reconnecting", TradingTheme.warning)
+        case .disconnected, .failed:
+            ("Offline", TradingTheme.bearish)
+        }
+
+        return HStack(spacing: 6) {
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(color)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(color.opacity(0.12))
+        .clipShape(Capsule())
+    }
+}

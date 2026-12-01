@@ -1,0 +1,119 @@
+import SwiftUI
+import TradingDomain
+import TradingPresentation
+
+/// Chronological on-device ledger of simulated market orders.
+struct TradeLedgerView: View {
+    let trades: [ExecutedTrade]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Trade Ledger")
+                    .font(.headline)
+                Spacer()
+                Text("\(trades.count)")
+                    .font(.caption.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(TradingTheme.elevatedSurface)
+                    .clipShape(Capsule())
+            }
+
+            if trades.isEmpty {
+                emptyState
+            } else {
+                LazyVStack(spacing: 10) {
+                    ForEach(trades) { trade in
+                        TradeRowView(trade: trade)
+                    }
+                }
+            }
+        }
+        .tradingCard()
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "list.bullet.rectangle.portrait")
+                .font(.title2)
+                .foregroundStyle(.secondary)
+            Text("No paper trades yet")
+                .font(.subheadline.weight(.semibold))
+            Text("Execute a Buy or Sell market order to record your first simulated trade locally.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+    }
+}
+
+private struct TradeRowView: View {
+    let trade: ExecutedTrade
+
+    private var sideColor: Color {
+        trade.side == .buy ? TradingTheme.bullish : TradingTheme.bearish
+    }
+
+    private var sideLabel: String {
+        trade.side == .buy ? "BUY" : "SELL"
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                sideBadge
+                detailsColumn
+                Spacer(minLength: 8)
+                amountsColumn(alignment: .trailing)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    sideBadge
+                    Spacer()
+                    Text(trade.executedAt, format: .dateTime.month().day().hour().minute().second())
+                        .font(.caption2.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                detailsColumn
+                amountsColumn(alignment: .leading)
+            }
+        }
+        .padding(12)
+        .background(TradingTheme.elevatedSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var sideBadge: some View {
+        Text(sideLabel)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(sideColor)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(sideColor.opacity(0.14))
+            .clipShape(Capsule())
+    }
+
+    private var detailsColumn: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(TradingFormatters.formatBTC(trade.btcQuantity))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            Text("@ \(TradingFormatters.formatUSD(trade.executionPriceUSD, includeCode: true))")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func amountsColumn(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(TradingFormatters.formatUSD(trade.usdTotal, includeCode: true))
+                .font(.subheadline.weight(.bold).monospacedDigit())
+            Text(trade.executedAt, format: .dateTime.hour().minute().second())
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+    }
+}
