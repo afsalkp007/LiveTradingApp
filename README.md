@@ -1,102 +1,209 @@
-# BTC / USD Live-Data Paper Trading Simulator (iOS)
+# BTC / USD Live-Data Paper Trading Simulator
 
-A modular, production-minded iOS paper trading simulator for the **BTC/USD** spot market built with **SwiftUI**, **Swift Charts**, **SwiftData**, and a local **Swift Package Manager (`LiveTradingKit`)** following Clean Architecture, Dependency Inversion, and Test-Driven Development (TDD).
-
-Historical candlesticks and real-time market ticks stream from Binance's public unauthenticated `BTCUSDT` REST & WebSocket APIs (formatted as **USD** throughout the UI), while every market order executes **100% offline** in a local `Decimal`-precision trading engine persisted on-device with SwiftData.
+A modular iOS 17+ paper trading simulator for the **BTC/USD** spot market built with **SwiftUI**, **Swift Charts**, **SwiftData**, and a local **Swift Package (`LiveTradingKit`)** following Clean Architecture and Test-Driven Development.
 
 ---
 
-## Features
+## Live-Data Paper Trading Feature Specs
 
-- **Live K-Line Candlestick Chart:** Loads historical `BTCUSDT` candles via Binance REST (`GET /api/v3/klines`) and updates the active candle in real time via WebSocket (`wss://stream.binance.com:9443/ws/btcusdt@kline_<interval>`), with timeframe switching (`1m`, `5m`, `15m`, `1H`, `4H`, `1D`) and interactive OHLC crosshair scrubbing.
-- **Offline `Decimal` Trading Engine:** Starts at **$10,000.00 USD** and **0.0000 BTC**. Market Buy/Sell orders execute atomically at the exact live WebSocket price with zero network requests and strict `Decimal` rounding/balance validation.
-- **On-Device Persistence:** Dual-wallet balances, dynamic total portfolio valuation (`USD + BTC × livePrice`), and a chronological trade ledger persist across app restarts via **SwiftData**.
-- **Production Resilience:** Automatic exponential-backoff WebSocket reconnection and an explicit stale-price safety guard that pauses order execution with a visible status banner until live ticks resume.
-- **Adaptive & Accessible iOS UI:**
-  - Minimum deployment target **iOS 17.0+** (iOS only).
-  - Full **Light & Dark Mode** semantic palette.
-  - **Dynamic Type** scaling through `AX3` with `ViewThatFits` adaptive stacking.
-  - **Portrait, Landscape, and iPhone Duo** responsive layouts (two-pane terminal on wide/unfolded and landscape viewports).
-  - Custom App Icon and adaptive Launch Screen.
+### Story: Trader views live market chart and executes offline paper trades
 
----
+### Narrative #1
 
-## Modular Architecture
-
-Inspired by Clean Architecture and modular composition patterns, all domain, networking, persistence, presentation, and UI code lives in a local Swift Package (`Packages/LiveTradingKit`), while `LiveTradingApp` acts strictly as the **Composition Root**.
-
-```mermaid
-flowchart TD
-    App["LiveTradingApp (Composition Root)<br/>AppComposer • AppIcon • LaunchScreen"]
-
-    subgraph SPM ["Local Swift Package: LiveTradingKit"]
-        UI["TradingUI<br/>SwiftUI Views • Swift Charts • Adaptive Layouts"]
-        Pres["TradingPresentation<br/>@Observable ViewModels • USD/BTC Formatters"]
-        Net["TradingNetworking<br/>URLSessionHTTPClient • RemoteKlineLoader • BinanceLiveMarketStream"]
-        Pers["TradingPersistence<br/>SwiftDataTradingStore • InMemoryTradingStore"]
-        Dom["TradingDomain (Pure Swift)<br/>PaperTradingEngine • Decimal Math • Entities • Protocols"]
-    end
-
-    App --> UI
-    App --> Pres
-    App --> Net
-    App --> Pers
-    App --> Dom
-
-    UI --> Pres
-    UI --> Dom
-    Pres --> Dom
-    Net --> Dom
-    Pers --> Dom
+```
+As an online trader
+I want the app to load historical BTC/USD candlesticks and stream live price ticks
+So I can monitor real-time market movement before executing a simulated trade
 ```
 
-### Module Breakdown
+#### Scenarios (Acceptance criteria)
 
-| Module | Responsibility | External Frameworks |
-|---|---|---|
-| `TradingDomain` | Pure business entities (`Candle`, `WalletBalance`, `ExecutedTrade`, `PortfolioSummary`), `Decimal` rounding, `PaperTradingEngine` actor, and boundary protocols (`KlineLoader`, `LiveMarketStream`, `TradingStore`). | Foundation only |
-| `TradingNetworking` | Binance REST Klines client/mapper and `URLSessionWebSocketTask` stream with exponential-backoff reconnection. | Foundation |
-| `TradingPersistence` | `SwiftDataTradingStore` (`@Model` records storing exact `Decimal` strings) + `InMemoryTradingStore`. | SwiftData |
-| `TradingPresentation` | `@MainActor @Observable` `TradingTerminalViewModel`, live-candle merging, stale-price guardrails, and `en_US` USD/BTC formatters. | Observation |
-| `TradingUI` | SwiftUI terminal (`TradingTerminalView`), Swift Charts candlesticks, portfolio card, order ticket, and chronological ledger. | SwiftUI, Charts |
-| `LiveTradingApp` | `AppComposer` wiring production dependencies, `AppIcon`, and `LaunchBackground`/`LaunchLogo`. | SwiftUI |
+```
+Given the trader has connectivity
+ When the trader opens the trading terminal or switches timeframe
+ Then the app should load historical BTCUSDT K-Lines from Binance REST API formatted as USD
+  And subscribe to the live WebSocket kline stream to tick price and active candle in real time
+```
+
+```
+Given the trader loses connectivity while streaming
+ When the WebSocket stream drops
+ Then the app should display a Reconnecting status banner
+  And pause Buy/Sell order execution until the live stream resumes
+  And automatically reconnect using exponential backoff
+```
+
+### Narrative #2
+
+```
+As a paper trader
+I want to execute Buy and Sell market orders offline at the live WebSocket price
+So I can simulate trading with my local $10,000 USD starting balance without network risk
+```
+
+#### Scenarios (Acceptance criteria)
+
+```
+Given the trader launches the app for the first time
+ When the local store is empty
+ Then the app should initialize the account with $10,000.00 USD and 0.0000 BTC
+```
+
+```
+Given the live WebSocket stream is connected
+  And the trader has sufficient balance
+ When the trader taps Buy or Sell
+ Then the app should capture the exact live WebSocket price
+  And execute the market order locally using Decimal precision without network requests
+  And update both wallets, total portfolio valuation, and the chronological trade ledger
+  And persist the updated state in SwiftData across app restarts
+```
 
 ---
 
-## Market Data & Offline Order Flow
+## Use Cases
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant UI as TradingUI
-    participant VM as TradingTerminalViewModel
-    participant REST as RemoteKlineLoader
-    participant WS as BinanceLiveMarketStream
-    participant Engine as PaperTradingEngine
-    participant DB as SwiftDataTradingStore
+### Load Historical K-Lines From Remote Use Case
 
-    UI->>VM: startIfNeeded()
-    VM->>Engine: loadState()
-    Engine->>DB: loadAccountState()
-    DB-->>VM: Wallet ($10,000 USD, 0 BTC) + Trades
-    par Market Boot
-        VM->>REST: GET /api/v3/klines?symbol=BTCUSDT
-        REST-->>VM: Historical [Candle]
-    and Live Stream
-        VM->>WS: wss://stream.binance.com:9443/ws/btcusdt@kline_1m
-        WS-->>VM: .stateChanged(.connected) + MarketTick
-    end
+#### Data:
+- Symbol (`BTCUSDT`), Timeframe (`1m`, `5m`, `15m`, `1h`, `4h`, `1d`), Limit
 
-    Note over VM: If WS disconnects, connectionState != .connected<br/>and Buy/Sell is paused with a Reconnecting banner.
+#### Primary course (happy path):
+1. Execute "Load Historical K-Lines" command with above data.
+2. System downloads candle array from Binance REST endpoint.
+3. System validates HTTP 200 status and JSON structure.
+4. System maps rows into chronological `Candle` models using `Decimal`.
+5. System delivers historical candles.
 
-    User->>UI: Tap Buy / Sell (USD or BTC)
-    UI->>VM: submitOrder()
-    VM->>Engine: executeOrder(side, quantity, livePriceUSD)
-    Engine->>Engine: Validate balance & compute Decimal fill
-    Engine->>DB: saveTradeExecution(wallet, trade)
-    DB-->>VM: Persisted
-    VM-->>UI: Updated Wallet, Portfolio Value & Ledger
+#### Invalid data – error course (sad path):
+1. System delivers invalid data error.
+
+#### No connectivity – error course (sad path):
+1. System delivers connectivity error.
+
+---
+
+### Stream Live Market Ticks Use Case
+
+#### Data:
+- Symbol (`btcusdt`), Timeframe
+
+#### Primary course (happy path):
+1. Execute "Stream Live Market Ticks" command with above data.
+2. System opens WebSocket connection to `btcusdt@kline_<interval>`.
+3. System delivers `.connected` state and incoming `MarketTick` updates.
+4. System updates the active candle and live USD price in real time.
+
+#### Disconnection course (sad path):
+1. System emits `.reconnecting(attempt:)` state.
+2. System pauses order execution until live ticks resume.
+3. System reconnects automatically with exponential backoff.
+
+---
+
+### Execute Offline Market Order Use Case
+
+#### Data:
+- Side (`buy` | `sell`), Quantity (`USD` | `BTC`), Live WebSocket Price (`Decimal`)
+
+#### Primary course (happy path):
+1. Execute "Execute Order" command with above data.
+2. System validates positive amount, live price, and sufficient wallet balance.
+3. System computes atomic `Decimal` fill and updates USD and BTC wallets.
+4. System appends `ExecutedTrade` record and saves to `SwiftDataTradingStore`.
+5. System delivers updated wallet and trade ledger.
+
+#### Validation / balance error course (sad path):
+1. System rejects order without mutating wallet or persisted store.
+
+---
+
+### Load & Reset Local Paper Account Use Case
+
+#### Primary course (happy path):
+1. System fetches persisted `WalletRecord` and `TradeRecord` entries from SwiftData.
+2. If empty, system seeds `$10,000.00 USD` and `0.0000 BTC`.
+3. On reset confirmation, system restores initial balance and clears trade history.
+
+---
+
+## Flowchart
+
+![Paper Trading Flowchart](docs/diagrams/trading_flowchart.png)
+
+## Model Specs
+
+### Candle
+
+| Property    | Type      |
+|-------------|-----------|
+| `openTime`  | `Date`    |
+| `closeTime` | `Date`    |
+| `open`      | `Decimal` |
+| `high`      | `Decimal` |
+| `low`       | `Decimal` |
+| `close`     | `Decimal` |
+| `volume`    | `Decimal` |
+| `isClosed`  | `Bool`    |
+
+### WalletBalance & ExecutedTrade
+
+| Model            | Property            | Type        |
+|------------------|---------------------|-------------|
+| `WalletBalance`  | `usdBalance`        | `Decimal`   |
+| `WalletBalance`  | `btcBalance`        | `Decimal`   |
+| `ExecutedTrade`  | `id`                | `UUID`      |
+| `ExecutedTrade`  | `side`              | `TradeSide` |
+| `ExecutedTrade`  | `btcQuantity`       | `Decimal`   |
+| `ExecutedTrade`  | `executionPriceUSD` | `Decimal`   |
+| `ExecutedTrade`  | `usdTotal`          | `Decimal`   |
+| `ExecutedTrade`  | `executedAt`        | `Date`      |
+
+### Payload Contracts
+
 ```
+GET https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=120
+
+200 RESPONSE
+
+[
+  [
+    1700000000000,
+    "95000.00",
+    "95200.00",
+    "94900.00",
+    "95100.50",
+    "8.50000000",
+    1700000059999
+  ]
+]
+```
+
+```
+WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
+
+{
+  "e": "kline",
+  "E": 1700000010000,
+  "s": "BTCUSDT",
+  "k": {
+    "t": 1700000000000,
+    "T": 1700000059999,
+    "o": "95000.00",
+    "c": "95123.45",
+    "h": "95200.00",
+    "l": "94950.00",
+    "v": "4.25000000",
+    "x": false
+  }
+}
+```
+
+---
+
+## App Architecture
+
+![App Architecture](docs/diagrams/architecture.png)
 
 ---
 
@@ -108,52 +215,35 @@ sequenceDiagram
 
 ---
 
-## Getting Started
+## Build & Run Locally
 
-### Prerequisites
+### Requirements
+- Xcode 16+ (verified on Xcode 27.2)
+- iOS 17.0+ Simulator runtime
 
-- **macOS** with **Xcode 16+** (verified on Xcode 27.2)
-- **iOS 17.0+** Simulator runtime
+### Run the App
+1. Clone the repository and open `LiveTradingApp.xcodeproj`.
+2. Select an iOS Simulator (e.g., `iPhone 17`, `iPhone 18 Pro`, or `iPhone Duo`) and press **Run (`⌘R`)**.
 
-### Build & Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd LiveTradingApp
-   ```
-2. **Open in Xcode:**
-   ```bash
-   open LiveTradingApp.xcodeproj
-   ```
-3. **Select an iOS Simulator** (e.g., `iPhone 17`, `iPhone 18 Pro`, or `iPhone Duo`) and press **Run (`⌘R`)**.
-
-> **Running on a Physical Device (No Signing Credentials Committed):**
-> Signing settings are excluded from version control via `Config/LocalSigning.xcconfig`.
-> Copy the template and set your Apple Developer Team ID locally:
+> **Physical Device Signing (Credentials Excluded):**
+> Personal team identifiers are excluded via `Config/LocalSigning.xcconfig`.
 > ```bash
 > cp Config/LocalSigning.xcconfig.template Config/LocalSigning.xcconfig
 > ```
-> Then edit `Config/LocalSigning.xcconfig` with your `DEVELOPMENT_TEAM` and custom `PRODUCT_BUNDLE_IDENTIFIER`.
+> Set `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` inside `Config/LocalSigning.xcconfig` before running on hardware.
 
-### Running Tests
-
-Run the local Swift Package unit & SwiftData persistence tests:
+### Run All Tests
 
 ```bash
+# Local Swift Package tests (Domain, Networking, Persistence, Presentation)
 cd Packages/LiveTradingKit
 xcodebuild -scheme LiveTradingKit-Package \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
   test
-```
 
-Run the app integration & UI snapshot tests (Light/Dark, `AX3` Dynamic Type, Landscape, iPhone Duo):
-
-```bash
+# App Integration & UI Snapshot tests (Light/Dark, AX3 Dynamic Type, Landscape, iPhone Duo)
 xcodebuild -project LiveTradingApp.xcodeproj \
   -scheme LiveTradingApp \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
   test
 ```
-
-*(Regenerate the `.xcodeproj` from `project.yml` if needed with `xcodegen generate`.)*
