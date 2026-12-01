@@ -3,7 +3,41 @@ import Foundation
 /// Centralized localized strings for the BTC/USD paper trading experience.
 public enum TradingStrings {
     public static let tableName = "Trading"
-    public static var bundle: Bundle { .module }
+    public static let bundle: Bundle = resolveResourceBundle()
+
+    private final class BundleToken {}
+
+    private static func resolveResourceBundle() -> Bundle {
+        let bundleName = "LiveTradingKit_TradingPresentation"
+        let tokenBundle = Bundle(for: BundleToken.self)
+
+        var searchRoots: [URL] = [
+            Bundle.main.resourceURL,
+            Bundle.main.bundleURL,
+            tokenBundle.resourceURL,
+            tokenBundle.bundleURL,
+            tokenBundle.bundleURL.deletingLastPathComponent(),
+            tokenBundle.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+        ].compactMap { $0 }
+
+        if let testBundlePath = ProcessInfo.processInfo.environment["XCTestBundlePath"] {
+            let testURL = URL(fileURLWithPath: testBundlePath)
+            searchRoots.insert(testURL, at: 0)
+            searchRoots.insert(testURL.deletingLastPathComponent(), at: 1)
+        }
+
+        searchRoots.append(contentsOf: Bundle.allBundles.map(\.bundleURL))
+        searchRoots.append(contentsOf: Bundle.allBundles.compactMap(\.resourceURL))
+
+        for root in searchRoots {
+            let candidateURL = root.appendingPathComponent("\(bundleName).bundle")
+            if let bundle = Bundle(url: candidateURL) {
+                return bundle
+            }
+        }
+
+        return Bundle.module
+    }
 
     // MARK: - Navigation & Header
 
@@ -153,7 +187,7 @@ public enum TradingStrings {
     // MARK: - Helpers
 
     private static func localized(_ key: String) -> String {
-        NSLocalizedString(key, tableName: tableName, bundle: .module, comment: "")
+        NSLocalizedString(key, tableName: tableName, bundle: bundle, comment: "")
     }
 
     private static func format(_ key: String, _ arguments: CVarArg...) -> String {

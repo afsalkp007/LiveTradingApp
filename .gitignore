@@ -27,10 +27,11 @@ xcuserdata/
 
 # Swift Package Manager
 .build/
-.swiftpm/xcode/package.xcworkspace/xcuserdata/
+.swiftpm/
+Packages/**/.swiftpm/
 
 # Local Signing Credentials (never commit real-device team/provisioning info)
-Config/LocalSigning.xcconfig
+Configurations/LocalSigning.xcconfig
 *.mobileprovision
 *.p12
 *.cer

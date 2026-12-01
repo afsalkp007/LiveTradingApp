@@ -1,7 +1,7 @@
 // Local-only signing configuration (gitignored).
-// Copy this file to Config/LocalSigning.xcconfig and uncomment your team ID
+// Copy this file to Configurations/LocalSigning.xcconfig and uncomment your team ID
 // to run on a physical iOS device without committing credentials.
 //
 // DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
-// PRODUCT_BUNDLE_IDENTIFIER = com.yourcompany.LiveTradingApp
+// APP_BUNDLE_IDENTIFIER = com.yourcompany.LiveTradingApp
 
