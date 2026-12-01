@@ -264,7 +264,7 @@ final class PaperTradingEngineTests: XCTestCase {
 
     private func makeSUT(
         store: TradingStoreSpy,
-        now: @escaping @Sendable () -> Date = Date.init
+        now: @escaping @Sendable () -> Date = { Date() }
     ) -> PaperTradingEngine {
         PaperTradingEngine(store: store, now: now)
     }

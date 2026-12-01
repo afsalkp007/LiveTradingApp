@@ -80,18 +80,14 @@ public actor SwiftDataTradingStore: TradingStore {
 
     public func loadAccountState() async throws -> TradingAccountState? {
         let context = ModelContext(container)
-        let walletDescriptor = FetchDescriptor<WalletRecord>(
-            predicate: #Predicate { $0.key == "primary" }
-        )
-        let walletRecords = try context.fetch(walletDescriptor)
-        guard let wallet = walletRecords.first?.toDomain() else {
+        let walletRecords = try context.fetch(FetchDescriptor<WalletRecord>())
+        guard let wallet = walletRecords.first(where: { $0.key == "primary" })?.toDomain() else {
             return nil
         }
 
-        let tradeDescriptor = FetchDescriptor<TradeRecord>(
-            sortBy: [SortDescriptor(\TradeRecord.executedAt, order: .reverse)]
-        )
-        let trades = try context.fetch(tradeDescriptor).compactMap { $0.toDomain() }
+        let trades = try context.fetch(FetchDescriptor<TradeRecord>())
+            .compactMap { $0.toDomain() }
+            .sorted { $0.executedAt > $1.executedAt }
 
         return TradingAccountState(wallet: wallet, trades: trades)
     }
@@ -111,10 +107,8 @@ public actor SwiftDataTradingStore: TradingStore {
     }
 
     private func upsertWallet(_ wallet: WalletBalance, in context: ModelContext) throws {
-        let descriptor = FetchDescriptor<WalletRecord>(
-            predicate: #Predicate { $0.key == "primary" }
-        )
-        if let existing = try context.fetch(descriptor).first {
+        let records = try context.fetch(FetchDescriptor<WalletRecord>())
+        if let existing = records.first(where: { $0.key == "primary" }) {
             existing.usdBalanceString = NSDecimalNumber(decimal: wallet.usdBalance).stringValue
             existing.btcBalanceString = NSDecimalNumber(decimal: wallet.btcBalance).stringValue
             existing.updatedAt = Date()

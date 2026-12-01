@@ -10,7 +10,7 @@ public actor PaperTradingEngine {
     public init(
         store: TradingStore,
         initialWallet: WalletBalance = .initial,
-        now: @escaping @Sendable () -> Date = Date.init
+        now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.store = store
         self.initialWallet = initialWallet
