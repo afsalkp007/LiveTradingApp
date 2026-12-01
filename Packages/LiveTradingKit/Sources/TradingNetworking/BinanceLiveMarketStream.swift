@@ -1,0 +1,219 @@
+import Foundation
+import TradingDomain
+
+/// Minimal interface over `URLSessionWebSocketTask` for deterministic testing.
+public protocol WebSocketTasking: Sendable {
+    func resume()
+    func receive() async throws -> URLSessionWebSocketTask.Message
+    func sendPing() async throws
+    func cancel(with closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?)
+}
+
+/// Creates WebSocket tasks for a given stream URL.
+public protocol WebSocketTaskFactory: Sendable {
+    func makeTask(with url: URL) -> WebSocketTasking
+}
+
+public final class URLSessionWebSocketFactory: WebSocketTaskFactory {
+    private let session: URLSession
+
+    public init(session: URLSession = .shared) {
+        self.session = session
+    }
+
+    public func makeTask(with url: URL) -> WebSocketTasking {
+        URLSessionWebSocketTaskAdapter(task: session.webSocketTask(with: url))
+    }
+}
+
+private final class URLSessionWebSocketTaskAdapter: WebSocketTasking, @unchecked Sendable {
+    private let task: URLSessionWebSocketTask
+
+    init(task: URLSessionWebSocketTask) {
+        self.task = task
+    }
+
+    func resume() {
+        task.resume()
+    }
+
+    func receive() async throws -> URLSessionWebSocketTask.Message {
+        try await task.receive()
+    }
+
+    func sendPing() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            task.sendPing { error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
+    func cancel(with closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
+        task.cancel(with: closeCode, reason: reason)
+    }
+}
+
+/// Decodes Binance WebSocket kline payloads into `MarketTick`.
+public enum BinanceWebSocketKlineMapper {
+    private struct Envelope: Decodable {
+        let eventType: String
+        let eventTimeMs: Int64
+        let kline: KlinePayload
+
+        enum CodingKeys: String, CodingKey {
+            case eventType = "e"
+            case eventTimeMs = "E"
+            case kline = "k"
+        }
+    }
+
+    private struct KlinePayload: Decodable {
+        let openTimeMs: Int64
+        let closeTimeMs: Int64
+        let open: String
+        let close: String
+        let high: String
+        let low: String
+        let volume: String
+        let isClosed: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case openTimeMs = "t"
+            case closeTimeMs = "T"
+            case open = "o"
+            case close = "c"
+            case high = "h"
+            case low = "l"
+            case volume = "v"
+            case isClosed = "x"
+        }
+    }
+
+    public static func map(_ message: URLSessionWebSocketTask.Message) -> MarketTick? {
+        let data: Data
+        switch message {
+        case .string(let text):
+            data = Data(text.utf8)
+        case .data(let rawData):
+            data = rawData
+        @unknown default:
+            return nil
+        }
+
+        guard let envelope = try? JSONDecoder().decode(Envelope.self, from: data),
+              envelope.eventType == "kline",
+              let open = Decimal(string: envelope.kline.open),
+              let high = Decimal(string: envelope.kline.high),
+              let low = Decimal(string: envelope.kline.low),
+              let close = Decimal(string: envelope.kline.close),
+              let volume = Decimal(string: envelope.kline.volume)
+        else {
+            return nil
+        }
+
+        let candle = Candle(
+            openTime: Date(timeIntervalSince1970: TimeInterval(envelope.kline.openTimeMs) / 1_000),
+            closeTime: Date(timeIntervalSince1970: TimeInterval(envelope.kline.closeTimeMs) / 1_000),
+            open: open,
+            high: high,
+            low: low,
+            close: close,
+            volume: volume,
+            isClosed: envelope.kline.isClosed
+        )
+
+        return MarketTick(
+            price: close,
+            candle: candle,
+            receivedAt: Date(timeIntervalSince1970: TimeInterval(envelope.eventTimeMs) / 1_000)
+        )
+    }
+}
+
+/// Real-time Binance WebSocket market stream with automatic exponential-backoff reconnection.
+public final class BinanceLiveMarketStream: LiveMarketStream {
+    private let socketFactory: WebSocketTaskFactory
+    private let baseStreamURL: URL
+    private let reconnectDelay: @Sendable (Int) -> Duration
+    private let maxReconnectAttempts: Int?
+
+    public init(
+        socketFactory: WebSocketTaskFactory = URLSessionWebSocketFactory(),
+        baseStreamURL: URL = URL(string: "wss://stream.binance.com:9443/ws")!,
+        reconnectDelay: @escaping @Sendable (Int) -> Duration = { attempt in
+            let seconds = min(30, Int(pow(2.0, Double(max(0, attempt - 1)))))
+            return .seconds(seconds)
+        },
+        maxReconnectAttempts: Int? = nil
+    ) {
+        self.socketFactory = socketFactory
+        self.baseStreamURL = baseStreamURL
+        self.reconnectDelay = reconnectDelay
+        self.maxReconnectAttempts = maxReconnectAttempts
+    }
+
+    public func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
+        let streamName = "\(symbol.lowercased())@kline_\(interval.rawValue)"
+        let url = baseStreamURL.appendingPathComponent(streamName)
+
+        return AsyncStream { continuation in
+            let runner = Task {
+                var attempt = 0
+
+                while !Task.isCancelled {
+                    if attempt == 0 {
+                        continuation.yield(.stateChanged(.connecting))
+                    } else {
+                        continuation.yield(.stateChanged(.reconnecting(attempt: attempt)))
+                    }
+
+                    let task = socketFactory.makeTask(with: url)
+                    task.resume()
+
+                    do {
+                        var announcedConnected = false
+                        while !Task.isCancelled {
+                            let message = try await task.receive()
+                            if !announcedConnected {
+                                announcedConnected = true
+                                attempt = 0
+                                continuation.yield(.stateChanged(.connected))
+                            }
+                            if let tick = BinanceWebSocketKlineMapper.map(message) {
+                                continuation.yield(.tick(tick))
+                            }
+                        }
+                        task.cancel(with: .normalClosure, reason: nil)
+                    } catch {
+                        task.cancel(with: .goingAway, reason: nil)
+                        if Task.isCancelled { break }
+
+                        attempt += 1
+                        if let maxReconnectAttempts, attempt > maxReconnectAttempts {
+                            continuation.yield(.stateChanged(.failed(error.localizedDescription)))
+                            break
+                        }
+                        continuation.yield(.stateChanged(.reconnecting(attempt: attempt)))
+                        let delay = reconnectDelay(attempt)
+                        if delay > .zero {
+                            try? await Task.sleep(for: delay)
+                        }
+                    }
+                }
+
+                continuation.yield(.stateChanged(.disconnected))
+                continuation.finish()
+            }
+
+            continuation.onTermination = { _ in
+                runner.cancel()
+            }
+        }
+    }
+}
+
