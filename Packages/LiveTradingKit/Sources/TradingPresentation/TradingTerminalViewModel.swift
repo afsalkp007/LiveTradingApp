@@ -130,13 +130,13 @@ public final class TradingTerminalViewModel {
         case .connected:
             return nil
         case .connecting:
-            return "Connecting to live BTC/USD market stream…"
+            return TradingStrings.connectingBanner
         case .reconnecting(let attempt):
-            return "Live feed interrupted. Reconnecting (attempt \(attempt))… Orders paused until live price resumes."
+            return TradingStrings.reconnectingBanner(attempt: attempt)
         case .disconnected:
-            return "Market stream offline. Orders paused until live price resumes."
+            return TradingStrings.disconnectedBanner
         case .failed(let reason):
-            return "Stream unavailable (\(reason)). Reconnect before placing orders."
+            return TradingStrings.failedStreamBanner(reason: reason)
         }
     }
 
@@ -145,16 +145,16 @@ public final class TradingTerminalViewModel {
         switch (orderSide, inputMode) {
         case (.buy, .usd):
             let estBTC = (amount / price).roundedBTC(mode: .down)
-            return "Est. receive \(TradingFormatters.formatBTC(estBTC))"
+            return TradingStrings.estimatedReceive(TradingFormatters.formatBTC(estBTC))
         case (.buy, .btc):
             let estUSD = (amount * price).roundedUSD(mode: .up)
-            return "Est. cost \(TradingFormatters.formatUSD(estUSD, includeCode: true))"
+            return TradingStrings.estimatedCost(TradingFormatters.formatUSD(estUSD, includeCode: true))
         case (.sell, .btc):
             let estUSD = (amount * price).roundedUSD(mode: .down)
-            return "Est. receive \(TradingFormatters.formatUSD(estUSD, includeCode: true))"
+            return TradingStrings.estimatedReceive(TradingFormatters.formatUSD(estUSD, includeCode: true))
         case (.sell, .usd):
             let estBTC = (amount / price).roundedBTC(mode: .plain)
-            return "Est. sell \(TradingFormatters.formatBTC(estBTC))"
+            return TradingStrings.estimatedSell(TradingFormatters.formatBTC(estBTC))
         }
     }
 
@@ -167,13 +167,13 @@ public final class TradingTerminalViewModel {
         }
         switch (orderSide, inputMode) {
         case (.buy, .usd):
-            if amount > wallet.usdBalance { return "Insufficient USD balance" }
+            if amount > wallet.usdBalance { return TradingStrings.validationInsufficientUSD }
         case (.buy, .btc):
-            if (amount * price).roundedUSD(mode: .up) > wallet.usdBalance { return "Insufficient USD balance" }
+            if (amount * price).roundedUSD(mode: .up) > wallet.usdBalance { return TradingStrings.validationInsufficientUSD }
         case (.sell, .btc):
-            if amount.roundedBTC(mode: .down) > wallet.btcBalance { return "Insufficient BTC balance" }
+            if amount.roundedBTC(mode: .down) > wallet.btcBalance { return TradingStrings.validationInsufficientBTC }
         case (.sell, .usd):
-            if (amount / price).roundedBTC(mode: .plain) > wallet.btcBalance { return "Insufficient BTC balance" }
+            if (amount / price).roundedBTC(mode: .plain) > wallet.btcBalance { return TradingStrings.validationInsufficientBTC }
         }
         return nil
     }
@@ -267,11 +267,11 @@ public final class TradingTerminalViewModel {
             return
         }
         guard connectionState.isLive, let price = livePriceUSD, price > 0 else {
-            orderFeedback = .error("Live WebSocket price unavailable.")
+            orderFeedback = .error(TradingStrings.orderLivePriceUnavailableError)
             return
         }
         guard let amount = parsedAmount else {
-            orderFeedback = .error("Enter a valid positive amount.")
+            orderFeedback = .error(TradingStrings.engineInvalidAmountError)
             return
         }
 
@@ -288,13 +288,16 @@ public final class TradingTerminalViewModel {
             wallet = result.wallet
             trades = [result.trade] + trades
             amountText = ""
-            let verb = result.trade.side == .buy ? "Bought" : "Sold"
-            let summary = "\(verb) \(TradingFormatters.formatBTC(result.trade.btcQuantity)) @ \(TradingFormatters.formatUSD(result.trade.executionPriceUSD))"
+            let btc = TradingFormatters.formatBTC(result.trade.btcQuantity)
+            let formattedPrice = TradingFormatters.formatUSD(result.trade.executionPriceUSD)
+            let summary = result.trade.side == .buy
+                ? TradingStrings.orderFillBought(btc: btc, price: formattedPrice)
+                : TradingStrings.orderFillSold(btc: btc, price: formattedPrice)
             orderFeedback = .success(summary)
         } catch let error as TradingEngineError {
             orderFeedback = .error(Self.describe(error))
         } catch {
-            orderFeedback = .error("Could not save trade locally.")
+            orderFeedback = .error(TradingStrings.persistenceSaveOrderError)
         }
     }
 
@@ -308,9 +311,9 @@ public final class TradingTerminalViewModel {
             wallet = reset.wallet
             trades = reset.trades
             amountText = ""
-            orderFeedback = .success("Paper account reset to $10,000.00 USD.")
+            orderFeedback = .success(TradingStrings.persistenceResetSuccess)
         } catch {
-            orderFeedback = .error("Failed to reset account.")
+            orderFeedback = .error(TradingStrings.persistenceResetError)
         }
     }
 
@@ -322,7 +325,7 @@ public final class TradingTerminalViewModel {
             wallet = state.wallet
             trades = state.trades
         } catch {
-            orderFeedback = .error("Failed to load local wallet history.")
+            orderFeedback = .error(TradingStrings.persistenceLoadHistoryError)
         }
     }
 
@@ -344,7 +347,7 @@ public final class TradingTerminalViewModel {
         } catch let error as KlineLoadFailure {
             historyErrorMessage = Self.describe(error)
         } catch {
-            historyErrorMessage = "Unable to load historical BTC/USD candles. Check your connection."
+            historyErrorMessage = TradingStrings.historyGenericError
         }
         isLoadingHistory = false
     }
@@ -401,29 +404,29 @@ public final class TradingTerminalViewModel {
     private static func describe(_ error: KlineLoadFailure) -> String {
         switch error {
         case .invalidRequest:
-            return "Historical BTC/USD candles could not be requested."
+            return TradingStrings.historyInvalidRequestError
         case .connectivity:
-            return "No connection. Historical BTC/USD candles could not be loaded."
+            return TradingStrings.historyConnectivityError
         case .invalidData:
-            return "Historical BTC/USD candles were unreadable."
+            return TradingStrings.historyInvalidDataError
         case .unacceptableStatus(429):
-            return "Binance rate limit reached. Try again shortly."
+            return TradingStrings.historyRateLimitError
         case .unacceptableStatus(451):
-            return "Market data is unavailable in this region."
+            return TradingStrings.historyRegionRestrictedError
         case .unacceptableStatus(let code) where (500...599).contains(code):
-            return "Binance market data is temporarily unavailable."
+            return TradingStrings.historyServerUnavailableError
         case .unacceptableStatus(let code):
-            return "Historical BTC/USD candles could not be loaded (HTTP \(code))."
+            return TradingStrings.unacceptableStatusError(code: code)
         }
     }
 
     private static func describe(_ error: TradingEngineError) -> String {
         switch error {
-        case .invalidOrderAmount: return "Enter a valid positive amount."
-        case .invalidMarketPrice: return "Live market price is unavailable."
-        case .orderAmountTooSmall: return "Order amount is below minimum precision."
-        case .insufficientUSDBalance: return "Insufficient USD balance."
-        case .insufficientBTCBalance: return "Insufficient BTC balance."
+        case .invalidOrderAmount: return TradingStrings.engineInvalidAmountError
+        case .invalidMarketPrice: return TradingStrings.engineInvalidPriceError
+        case .orderAmountTooSmall: return TradingStrings.engineAmountTooSmallError
+        case .insufficientUSDBalance: return TradingStrings.engineInsufficientUSDError
+        case .insufficientBTCBalance: return TradingStrings.engineInsufficientBTCError
         }
     }
 }

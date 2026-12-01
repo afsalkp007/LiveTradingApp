@@ -1,0 +1,93 @@
+/* Navigation & Header */
+"TERMINAL_NAVIGATION_TITLE" = "BTC / USD";
+"MARKET_PAIR_SUBTITLE" = "Bitcoin Spot • USD";
+"ACCOUNT_ACTIONS_ACCESSIBILITY" = "Account actions";
+"ACTION_RESET_ACCOUNT" = "Reset Paper Account";
+"ACTION_REFRESH_MARKET" = "Refresh Market Data";
+
+/* Connection Status */
+"STREAM_STATUS_LIVE" = "Live";
+"STREAM_STATUS_CONNECTING" = "Connecting";
+"STREAM_STATUS_RECONNECTING" = "Reconnecting";
+"STREAM_STATUS_OFFLINE" = "Offline";
+
+"STREAM_BANNER_CONNECTING" = "Connecting to live BTC/USD market stream…";
+"STREAM_BANNER_RECONNECTING" = "Live feed interrupted. Reconnecting (attempt %d)… Orders paused until live price resumes.";
+"STREAM_BANNER_DISCONNECTED" = "Market stream offline. Orders paused until live price resumes.";
+"STREAM_BANNER_FAILED" = "Stream unavailable (%@). Reconnect before placing orders.";
+
+/* Persistence */
+"PERSISTENCE_UNAVAILABLE_ERROR" = "Saved paper account could not be opened. Buy and sell are disabled so existing balances are not overwritten.";
+"PERSISTENCE_LOAD_HISTORY_ERROR" = "Failed to load local wallet history.";
+"PERSISTENCE_SAVE_ORDER_ERROR" = "Could not save trade locally.";
+"PERSISTENCE_RESET_ERROR" = "Failed to reset account.";
+"PERSISTENCE_RESET_SUCCESS" = "Paper account reset to $10,000.00 USD.";
+
+/* Chart */
+"CHART_TIMEFRAME_ACCESSIBILITY" = "Timeframe %@";
+"CHART_LOADING" = "Loading BTC/USD candlesticks…";
+"CHART_EMPTY" = "No candlestick data available";
+"ACTION_RETRY" = "Retry";
+"OHLC_OPEN_LABEL" = "O";
+"OHLC_HIGH_LABEL" = "H";
+"OHLC_LOW_LABEL" = "L";
+"OHLC_CLOSE_LABEL" = "C";
+
+/* History Errors */
+"HISTORY_ERROR_GENERIC" = "Unable to load historical BTC/USD candles. Check your connection.";
+"HISTORY_ERROR_INVALID_REQUEST" = "Historical BTC/USD candles could not be requested.";
+"HISTORY_ERROR_CONNECTIVITY" = "No connection. Historical BTC/USD candles could not be loaded.";
+"HISTORY_ERROR_INVALID_DATA" = "Historical BTC/USD candles were unreadable.";
+"HISTORY_ERROR_RATE_LIMIT" = "Binance rate limit reached. Try again shortly.";
+"HISTORY_ERROR_REGION_RESTRICTED" = "Market data is unavailable in this region.";
+"HISTORY_ERROR_SERVER_UNAVAILABLE" = "Binance market data is temporarily unavailable.";
+"HISTORY_ERROR_HTTP_STATUS" = "Historical BTC/USD candles could not be loaded (HTTP %d).";
+
+/* Portfolio & Wallets */
+"PORTFOLIO_TOTAL_VALUE_TITLE" = "Total Portfolio Value";
+"WALLET_USD_TITLE" = "USD Wallet";
+"WALLET_USD_SUBTITLE" = "Available cash";
+"WALLET_BTC_TITLE" = "BTC Wallet";
+"WALLET_BTC_APPROX_VALUATION" = "≈ %@";
+
+/* Order Ticket */
+"ORDER_TICKET_TITLE" = "Offline Spot Order";
+"ORDER_TICKET_MARKET_BADGE" = "Market";
+"ORDER_SIDE_BUY_BUTTON" = "Buy BTC";
+"ORDER_SIDE_SELL_BUTTON" = "Sell BTC";
+"ORDER_AMOUNT_LABEL" = "Amount (%@)";
+"ORDER_UNIT_LABEL" = "Unit";
+"ORDER_CLEAR_AMOUNT_ACCESSIBILITY" = "Clear amount";
+"ORDER_PRESET_MAX" = "Max";
+"ORDER_BUY_AT_PRICE" = "Buy BTC @ %@";
+"ORDER_SELL_AT_PRICE" = "Sell BTC @ %@";
+"ORDER_ESTIMATE_RECEIVE" = "Est. receive %@";
+"ORDER_ESTIMATE_COST" = "Est. cost %@";
+"ORDER_ESTIMATE_SELL" = "Est. sell %@";
+"ORDER_FILL_BOUGHT" = "Bought %@ @ %@";
+"ORDER_FILL_SOLD" = "Sold %@ @ %@";
+
+/* Order Validation & Engine Errors */
+"VALIDATION_INSUFFICIENT_USD" = "Insufficient USD balance";
+"VALIDATION_INSUFFICIENT_BTC" = "Insufficient BTC balance";
+"ENGINE_ERROR_INVALID_AMOUNT" = "Enter a valid positive amount.";
+"ENGINE_ERROR_INVALID_PRICE" = "Live market price is unavailable.";
+"ENGINE_ERROR_AMOUNT_TOO_SMALL" = "Order amount is below minimum precision.";
+"ENGINE_ERROR_INSUFFICIENT_USD" = "Insufficient USD balance.";
+"ENGINE_ERROR_INSUFFICIENT_BTC" = "Insufficient BTC balance.";
+"ORDER_ERROR_LIVE_PRICE_UNAVAILABLE" = "Live WebSocket price unavailable.";
+
+/* Trade Ledger */
+"LEDGER_TITLE" = "Trade Ledger";
+"LEDGER_EMPTY_TITLE" = "No paper trades yet";
+"LEDGER_EMPTY_SUBTITLE" = "Execute a Buy or Sell market order to record your first simulated trade locally.";
+"LEDGER_SIDE_BUY" = "BUY";
+"LEDGER_SIDE_SELL" = "SELL";
+"LEDGER_AT_PRICE" = "@ %@";
+
+/* Reset Account Confirmation */
+"RESET_DIALOG_TITLE" = "Reset Paper Account?";
+"RESET_DIALOG_CONFIRM" = "Reset to $10,000.00 USD";
+"RESET_DIALOG_CANCEL" = "Cancel";
+"RESET_DIALOG_MESSAGE" = "This clears your local trade ledger and restores your starting balance of $10,000.00 USD and 0 BTC.";
+

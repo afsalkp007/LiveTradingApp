@@ -38,6 +38,9 @@ let package = Package(
         .target(
             name: "TradingPresentation",
             dependencies: ["TradingDomain"],
+            resources: [
+                .process("Resources")
+            ],
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]
