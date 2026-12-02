@@ -237,6 +237,28 @@ final class TradingTerminalViewModelTests: XCTestCase {
         XCTAssertEqual(sut.connectionState, .connecting)
     }
 
+    func test_stopStream_marksConnectionDisconnectedAndCanResumeWhenActive() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
+        let loader = KlineLoaderStub(result: .success([c1]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        await sut.start()
+        stream.send(.stateChanged(.connected))
+        stream.send(.tick(MarketTick(price: 100_000, candle: c1, receivedAt: Date())))
+        await waitUntil { sut.connectionState.isLive }
+        sut.amountText = "500"
+        XCTAssertTrue(sut.canSubmitOrder)
+
+        sut.stopStream()
+        XCTAssertEqual(sut.connectionState, .disconnected)
+        XCTAssertFalse(sut.canSubmitOrder)
+
+        sut.handleDidBecomeActive()
+        XCTAssertEqual(stream.streamedTimeframes, [.oneMinute, .oneMinute])
+        XCTAssertEqual(sut.connectionState, .connecting)
+    }
+
     func test_persistenceErrorMessage_disablesOrdersAndReset() async {
         let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
         let loader = KlineLoaderStub(result: .success([c1]))

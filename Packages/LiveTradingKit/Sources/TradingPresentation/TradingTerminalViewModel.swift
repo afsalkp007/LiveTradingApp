@@ -236,6 +236,9 @@ public final class TradingTerminalViewModel {
 
     public func stopStream() {
         streamTaskBox.cancel()
+        if connectionState != .disconnected {
+            connectionState = .disconnected
+        }
     }
 
     // MARK: - Order Entry & Account Actions

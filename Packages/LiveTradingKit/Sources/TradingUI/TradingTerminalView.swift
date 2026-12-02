@@ -53,8 +53,16 @@ public struct TradingTerminalView: View {
             await viewModel.startIfNeeded()
         }
         .onChange(of: scenePhase) { _, newPhase in
-            guard newPhase == .active else { return }
-            viewModel.handleDidBecomeActive()
+            switch newPhase {
+            case .active:
+                viewModel.handleDidBecomeActive()
+            case .background:
+                viewModel.stopStream()
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
         }
         .confirmationDialog(
             TradingStrings.resetDialogTitle,
