@@ -17,7 +17,7 @@ public actor PaperTradingEngine {
         self.now = now
     }
 
-    /// Loads persisted wallet & newest-first trade ledger, or initializes defaults on first launch.
+    /// Loads persisted wallet & newest-first trade ledger, or durably seeds defaults on first launch.
     public func loadState() async throws -> TradingAccountState {
         if let stored = try await store.loadAccountState() {
             let sortedTrades = stored.trades.sorted { $0.executedAt > $1.executedAt }
@@ -25,6 +25,9 @@ public actor PaperTradingEngine {
             cachedState = state
             return state
         }
+        // A first launch must establish a real on-device account, rather than only
+        // presenting an in-memory default that disappears when the app restarts.
+        try await store.resetAccount(initialWallet: initialWallet)
         let fresh = TradingAccountState(wallet: initialWallet, trades: [])
         cachedState = fresh
         return fresh

@@ -5,7 +5,7 @@ final class PaperTradingEngineTests: XCTestCase {
 
     // MARK: - Initial State & Persistence Loading
 
-    func test_loadPortfolio_whenStoreIsEmpty_initializesDefaultWalletAndEmptyLedger() async throws {
+    func test_loadPortfolio_whenStoreIsEmpty_persistsDefaultWalletAndEmptyLedger() async throws {
         let store = TradingStoreSpy()
         let sut = makeSUT(store: store)
 
@@ -13,6 +13,10 @@ final class PaperTradingEngineTests: XCTestCase {
 
         XCTAssertEqual(state.wallet, WalletBalance(usdBalance: 10_000, btcBalance: 0))
         XCTAssertEqual(state.trades, [])
+        let persisted = try await store.loadAccountState()
+        XCTAssertEqual(persisted, state)
+        let resetCount = await store.resetCount
+        XCTAssertEqual(resetCount, 1)
     }
 
     func test_loadPortfolio_whenStoreHasPersistedState_returnsPersistedWalletAndChronologicalTrades() async throws {
