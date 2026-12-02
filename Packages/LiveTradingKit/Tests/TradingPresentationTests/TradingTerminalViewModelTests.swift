@@ -141,6 +141,30 @@ final class TradingTerminalViewModelTests: XCTestCase {
         XCTAssertEqual(stream.streamedTimeframes, [.oneMinute, .oneHour])
     }
 
+    func test_rapidTimeframeSwitch_discardsSupersededHistoryResponse() async {
+        let loader = ControlledKlineLoader()
+        let stream = LiveMarketStreamStub()
+        let engine = PaperTradingEngine(store: InMemoryTradingStoreStub())
+        let sut = TradingTerminalViewModel(klineLoader: loader, marketStream: stream, tradingEngine: engine)
+        let fiveMinuteCandles = [makeCandle(offsetSeconds: 0, close: 95_000)]
+        let oneHourCandles = [makeCandle(offsetSeconds: 3_600, close: 100_000)]
+
+        let firstSelection = Task { await sut.selectTimeframe(.fiveMinutes) }
+        await waitForPendingLoads(loader, count: 1)
+
+        let secondSelection = Task { await sut.selectTimeframe(.oneHour) }
+        await waitForPendingLoads(loader, count: 2)
+
+        await loader.resume(timeframe: .oneHour, with: oneHourCandles)
+        await secondSelection.value
+        await loader.resume(timeframe: .fiveMinutes, with: fiveMinuteCandles)
+        await firstSelection.value
+
+        XCTAssertEqual(sut.selectedTimeframe, .oneHour)
+        XCTAssertEqual(sut.candles, oneHourCandles)
+        XCTAssertFalse(sut.isLoadingHistory)
+    }
+
     func test_resetAccount_restoresInitialWalletAndClearsTrades() async {
         let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
         let loader = KlineLoaderStub(result: .success([c1]))
@@ -251,6 +275,14 @@ final class TradingTerminalViewModelTests: XCTestCase {
         }
     }
 
+    private func waitForPendingLoads(_ loader: ControlledKlineLoader, count: Int) async {
+        for _ in 0..<50 {
+            if await loader.pendingLoadCount == count { return }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("Expected \(count) pending load(s).")
+    }
+
     private func makeSUT(loader: KlineLoaderStub, stream: LiveMarketStreamStub) -> TradingTerminalViewModel {
         let engine = PaperTradingEngine(store: InMemoryTradingStoreStub())
         return TradingTerminalViewModel(klineLoader: loader, marketStream: stream, tradingEngine: engine)
@@ -282,6 +314,22 @@ private final class KlineLoaderStub: KlineLoader, @unchecked Sendable {
     func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
         requestedTimeframes.append(interval)
         return try result.get()
+    }
+}
+
+private actor ControlledKlineLoader: KlineLoader {
+    private var continuations: [Timeframe: CheckedContinuation<[Candle], Error>] = [:]
+
+    var pendingLoadCount: Int { continuations.count }
+
+    func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
+        try await withCheckedThrowingContinuation { continuation in
+            continuations[interval] = continuation
+        }
+    }
+
+    func resume(timeframe: Timeframe, with candles: [Candle]) {
+        continuations.removeValue(forKey: timeframe)?.resume(returning: candles)
     }
 }
 

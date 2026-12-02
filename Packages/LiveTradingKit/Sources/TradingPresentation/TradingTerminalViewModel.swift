@@ -30,6 +30,7 @@ public final class TradingTerminalViewModel {
 
     private let streamTaskBox = StreamTaskBox()
     private var hasStarted = false
+    private var marketLoadGeneration = 0
 
     // MARK: - Market & Chart State
 
@@ -330,6 +331,8 @@ public final class TradingTerminalViewModel {
     }
 
     private func reloadMarketData(for timeframe: Timeframe) async {
+        marketLoadGeneration &+= 1
+        let generation = marketLoadGeneration
         isLoadingHistory = true
         historyErrorMessage = nil
         startMarketStream(for: timeframe)
@@ -340,15 +343,19 @@ public final class TradingTerminalViewModel {
                 interval: timeframe,
                 limit: historyLimit
             )
+            guard generation == marketLoadGeneration else { return }
             candles = loaded
             if livePriceUSD == nil {
                 livePriceUSD = loaded.last?.close
             }
         } catch let error as KlineLoadFailure {
+            guard generation == marketLoadGeneration else { return }
             historyErrorMessage = Self.describe(error)
         } catch {
+            guard generation == marketLoadGeneration else { return }
             historyErrorMessage = TradingStrings.historyGenericError
         }
+        guard generation == marketLoadGeneration else { return }
         isLoadingHistory = false
     }
 
