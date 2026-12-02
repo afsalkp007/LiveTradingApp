@@ -9,7 +9,19 @@ public protocol HTTPClient: Sendable {
 public final class URLSessionHTTPClient: HTTPClient {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    /// Builds the production client with bounded request and resource timeouts.
+    public convenience init(
+        requestTimeout: TimeInterval = 15,
+        resourceTimeout: TimeInterval = 30
+    ) {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = requestTimeout
+        configuration.timeoutIntervalForResource = resourceTimeout
+        self.init(session: URLSession(configuration: configuration))
+    }
+
+    /// Allows callers and tests to supply a fully configured session.
+    public init(session: URLSession) {
         self.session = session
     }
 

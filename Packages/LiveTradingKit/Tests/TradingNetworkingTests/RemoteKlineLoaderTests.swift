@@ -6,7 +6,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
     func test_loadKlines_requestsExpectedBinanceEndpoint() async throws {
         let client = HTTPClientStub(result: .success((Data("[]".utf8), makeResponse(statusCode: 200))))
-        let sut = RemoteKlineLoader(client: client)
+        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
 
         _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .fifteenMinutes, limit: 120)
 
@@ -18,7 +18,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
     func test_loadKlines_deliversConnectivityErrorOnClientError() async {
         let client = HTTPClientStub(result: .failure(NSError(domain: "net", code: -1009)))
-        let sut = RemoteKlineLoader(client: client)
+        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
 
         do {
             _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -33,7 +33,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
     func test_loadKlines_deliversUnacceptableStatusOnNon200HTTPResponse() async {
         for code in [199, 201, 400, 429, 451, 500] {
             let client = HTTPClientStub(result: .success((Data("[]".utf8), makeResponse(statusCode: code))))
-            let sut = RemoteKlineLoader(client: client)
+            let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
 
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -55,7 +55,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
         for payload in invalidPayloads {
             let client = HTTPClientStub(result: .success((payload, makeResponse(statusCode: 200))))
-            let sut = RemoteKlineLoader(client: client)
+            let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
 
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -102,7 +102,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
         ]
         """
         let client = HTTPClientStub(result: .success((Data(json.utf8), makeResponse(statusCode: 200))))
-        let sut = RemoteKlineLoader(client: client)
+        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
 
         let candles = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 2)
 
@@ -119,6 +119,32 @@ final class RemoteKlineLoaderTests: XCTestCase {
         XCTAssertFalse(candles[1].isClosed)
     }
 
+    func test_loadKlines_retriesTransientConnectivityFailureBeforeReturningData() async throws {
+        let candles = Data("[]".utf8)
+        let client = HTTPClientStub(results: [
+            .failure(NSError(domain: "net", code: -1009)),
+            .success((candles, makeResponse(statusCode: 200)))
+        ])
+        let sut = RemoteKlineLoader(client: client, maxAttempts: 2, retryDelay: { _ in .zero })
+
+        _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
+
+        XCTAssertEqual(client.requestedURLs.count, 2)
+    }
+
+    func test_loadKlines_retriesRateLimitedResponseBeforeReturningData() async throws {
+        let candles = Data("[]".utf8)
+        let client = HTTPClientStub(results: [
+            .success((Data("[]".utf8), makeResponse(statusCode: 429))),
+            .success((candles, makeResponse(statusCode: 200)))
+        ])
+        let sut = RemoteKlineLoader(client: client, maxAttempts: 2, retryDelay: { _ in .zero })
+
+        _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
+
+        XCTAssertEqual(client.requestedURLs.count, 2)
+    }
+
     // MARK: - Helpers
 
     private func makeResponse(statusCode: Int) -> HTTPURLResponse {
@@ -132,15 +158,22 @@ final class RemoteKlineLoaderTests: XCTestCase {
 }
 
 private final class HTTPClientStub: HTTPClient, @unchecked Sendable {
-    private let result: Result<(Data, HTTPURLResponse), Error>
+    private var results: [Result<(Data, HTTPURLResponse), Error>]
     private(set) var requestedURLs: [URL] = []
 
     init(result: Result<(Data, HTTPURLResponse), Error>) {
-        self.result = result
+        self.results = [result]
+    }
+
+    init(results: [Result<(Data, HTTPURLResponse), Error>]) {
+        self.results = results
     }
 
     func get(from url: URL) async throws -> (Data, HTTPURLResponse) {
         requestedURLs.append(url)
-        return try result.get()
+        guard !results.isEmpty else {
+            throw NSError(domain: "HTTPClientStub", code: 0)
+        }
+        return try results.removeFirst().get()
     }
 }
