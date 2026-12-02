@@ -4,7 +4,7 @@ import SwiftUI
 struct LiveTradingApp: App {
     var body: some Scene {
         WindowGroup {
-            AppComposer.makeRootView()
+            AppLaunchExperienceView(terminal: AppComposer.makeRootView())
         }
     }
 }

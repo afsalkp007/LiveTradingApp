@@ -17,6 +17,7 @@
 		828C3890E7E528464456447B /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */; };
 		9A1386F5B872E4EC90DAB6A9 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7D09E7F47EA422EC0461921D /* TradingUI */; };
 		A146B2C9F533436839C3241D /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5D695075F9B8F2039EB6A242 /* TradingPersistence */; };
+		BAFD5F780B936ADF93FA5922 /* AppLaunchExperienceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAADF069FF4A4EB24725B5E4 /* AppLaunchExperienceView.swift */; };
 		C1D787E0678F4449754EF803 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */; };
 		C6829B53D7ACCEEF321390D5 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = E701C55A6EB05CA609022B59 /* TradingPresentation */; };
 		CF5F7081C1381DF234E7BFAF /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AE3672C30469AECAC1C8641 /* TradingUI */; };
@@ -59,6 +60,7 @@
 		B05AC218E8BA32BE0381B885 /* LiveTradingUISnapshotTestsTarget-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingUISnapshotTestsTarget-Release.xcconfig"; sourceTree = "<group>"; };
 		B356FE931654C85B932D8199 /* LiveTradingAppTestsTarget-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingAppTestsTarget-Debug.xcconfig"; sourceTree = "<group>"; };
 		B4690D0C8695F26B4DD0FA62 /* TradingTerminalSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingTerminalSnapshotTests.swift; sourceTree = "<group>"; };
+		BAADF069FF4A4EB24725B5E4 /* AppLaunchExperienceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLaunchExperienceView.swift; sourceTree = "<group>"; };
 		D886B7D2C5375F99C766FF78 /* AppComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComposer.swift; sourceTree = "<group>"; };
 		DAD68DEDA4415A227C19E2BA /* XCTestCase+Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "XCTestCase+Snapshot.swift"; sourceTree = "<group>"; };
 		DB27426BBE35E1FABD7E4E18 /* LiveTradingAppProject-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingAppProject-Release.xcconfig"; sourceTree = "<group>"; };
@@ -141,6 +143,7 @@
 			isa = PBXGroup;
 			children = (
 				D886B7D2C5375F99C766FF78 /* AppComposer.swift */,
+				BAADF069FF4A4EB24725B5E4 /* AppLaunchExperienceView.swift */,
 				6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */,
 				1E72A458E6BBE93391F83221 /* MyApp.swift */,
 			);
@@ -338,6 +341,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F1AE2E0722287BF89E35028E /* AppComposer.swift in Sources */,
+				BAFD5F780B936ADF93FA5922 /* AppLaunchExperienceView.swift in Sources */,
 				F3DB27360D3E263B010DC137 /* MyApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
