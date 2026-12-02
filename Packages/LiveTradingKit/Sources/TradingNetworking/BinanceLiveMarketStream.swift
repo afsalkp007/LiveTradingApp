@@ -165,6 +165,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
         let url = baseStreamURL.appendingPathComponent(streamName)
 
         return AsyncStream { continuation in
+            let activeSocket = ActiveSocketBox()
             let runner = Task {
                 var attempt = 0
 
@@ -176,6 +177,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                     }
 
                     let task = socketFactory.makeTask(with: url)
+                    guard activeSocket.set(task) else { break }
                     task.resume()
 
                     do {
@@ -192,8 +194,10 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                             }
                         }
                         task.cancel(with: .normalClosure, reason: nil)
+                        activeSocket.clear()
                     } catch {
                         task.cancel(with: .goingAway, reason: nil)
+                        activeSocket.clear()
                         if Task.isCancelled { break }
 
                         attempt += 1
@@ -214,6 +218,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
             }
 
             continuation.onTermination = { _ in
+                activeSocket.cancel()
                 runner.cancel()
             }
         }
@@ -266,6 +271,41 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
 }
 
 private struct StreamStall: Error {}
+
+/// Owns the currently connected socket so stream cancellation can interrupt a pending receive.
+private final class ActiveSocketBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: WebSocketTasking?
+    private var isCancelled = false
+
+    @discardableResult
+    func set(_ task: WebSocketTasking) -> Bool {
+        let alreadyCancelled = lock.withLock {
+            if isCancelled { return true }
+            self.task = task
+            return false
+        }
+        if alreadyCancelled {
+            task.cancel(with: .goingAway, reason: nil)
+            return false
+        }
+        return true
+    }
+
+    func clear() {
+        lock.withLock { task = nil }
+    }
+
+    func cancel() {
+        let activeTask: WebSocketTasking? = lock.withLock {
+            isCancelled = true
+            let current = task
+            task = nil
+            return current
+        }
+        activeTask?.cancel(with: .goingAway, reason: nil)
+    }
+}
 
 private enum ReceiveRace: Sendable {
     case text(String)

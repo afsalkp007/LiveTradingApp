@@ -144,6 +144,22 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
         XCTAssertEqual(tick.price, Decimal(string: "96250.00")!)
     }
 
+    func test_streamKlines_cancelsActiveSocketWhenConsumerEnds() async {
+        let socket = WebSocketTaskStub(script: [])
+        let factory = WebSocketFactoryStub(sockets: [socket])
+        let sut = BinanceLiveMarketStream(socketFactory: factory)
+
+        let consumer = Task {
+            for await _ in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {}
+        }
+        await waitUntil { !factory.requestedURLs.isEmpty }
+
+        consumer.cancel()
+        await waitUntil { socket.wasCancelled }
+
+        XCTAssertTrue(socket.wasCancelled)
+    }
+
     // MARK: - Helpers
 
     private func makeKlinePayload(close: String, eventTimeMs: Int64) -> String {
@@ -166,6 +182,14 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
           }
         }
         """
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async {
+        for _ in 0..<50 {
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("Condition was not met in time.")
     }
 }
 
