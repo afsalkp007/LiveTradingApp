@@ -235,15 +235,21 @@ WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
 ### Run All Tests
 
 ```bash
-# Local Swift Package tests (Domain, Networking, Persistence, Presentation)
-cd Packages/LiveTradingKit
-xcodebuild -scheme LiveTradingKit-Package \
-  -destination 'platform=iOS Simulator,name=iPhone 17' \
-  test
+# Business logic & presentation tests on macOS (TradingDomain, TradingNetworking, TradingPersistence, TradingPresentation)
+xcodebuild clean build test \
+  -project LiveTradingApp.xcodeproj \
+  -scheme CI_macOS \
+  CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+  -sdk macosx \
+  -destination 'platform=macOS' \
+  -enableThreadSanitizer YES
 
-# App Integration & UI Snapshot tests (Light/Dark, AX3 Dynamic Type, Landscape, iPhone Duo)
-xcodebuild -project LiveTradingApp.xcodeproj \
-  -scheme LiveTradingApp \
+# Full app, UI snapshot, and business-logic test suite on iOS Simulator
+xcodebuild clean build test \
+  -project LiveTradingApp.xcodeproj \
+  -scheme CI_iOS \
+  CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+  -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
-  test
+  -enableThreadSanitizer YES
 ```

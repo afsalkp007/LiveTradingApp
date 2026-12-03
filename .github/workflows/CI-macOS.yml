@@ -1,0 +1,32 @@
+name: CI-macOS
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+
+    timeout-minutes: 10
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Xcode version
+      run: /usr/bin/xcodebuild -version
+
+    - name: Build and Test
+      run: |
+        set -o pipefail
+        xcodebuild clean build test \
+          -project LiveTradingApp.xcodeproj \
+          -scheme "CI_macOS" \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          -sdk macosx \
+          -destination "platform=macOS" \
+          -enableThreadSanitizer YES \
+          ONLY_ACTIVE_ARCH=YES | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)

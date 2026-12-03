@@ -1,0 +1,69 @@
+name: Deploy
+
+# Template App Store / TestFlight deployment workflow modeled after essential-feed-case-study.
+# Uses manual dispatch until signing artifacts and repository secrets are configured:
+# - Encrypted files: .github/deployment/profile.mobileprovision.gpg, .github/deployment/certificate.p12.gpg
+# - Export options:  .github/deployment/ExportOptions.plist
+# - Secrets:         SECRET_KEY, CERTIFICATE_PASSWORD, APPSTORE_USERNAME, APPSTORE_PASSWORD
+# To deploy automatically on pushes to main once configured, add:
+#   push:
+#     branches: [ main ]
+on:
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: macos-latest
+
+    timeout-minutes: 20
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install provisioning profile
+      run: |
+        gpg --quiet --batch --yes --decrypt --passphrase="${{ secrets.SECRET_KEY }}" --output .github/deployment/profile.mobileprovision .github/deployment/profile.mobileprovision.gpg
+        mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+        cp .github/deployment/profile.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+
+    - name: Install keychain certificate
+      run: |
+        gpg --quiet --batch --yes --decrypt --passphrase="${{ secrets.SECRET_KEY }}" --output .github/deployment/certificate.p12 .github/deployment/certificate.p12.gpg
+        security create-keychain -p "" build.keychain
+        security import .github/deployment/certificate.p12 -t agg -k ~/Library/Keychains/build.keychain -P "${{ secrets.CERTIFICATE_PASSWORD }}" -A
+        security list-keychains -s ~/Library/Keychains/build.keychain
+        security default-keychain -s ~/Library/Keychains/build.keychain
+        security unlock-keychain -p "" ~/Library/Keychains/build.keychain
+        security set-key-partition-list -S apple-tool:,apple: -s -k "" ~/Library/Keychains/build.keychain
+
+    - name: Xcode version
+      run: /usr/bin/xcodebuild -version
+
+    - name: Build Archive
+      run: |
+        set -o pipefail
+        BUILD_NUMBER=$(($GITHUB_RUN_NUMBER + 1))
+        xcodebuild clean archive \
+          -sdk iphoneos \
+          -project LiveTradingApp.xcodeproj \
+          -configuration "Release" \
+          -scheme "CI_iOS" \
+          CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+          -derivedDataPath "DerivedData" \
+          -archivePath "DerivedData/Archive/LiveTradingApp.xcarchive" | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
+
+    - name: Export
+      run: |
+        xcodebuild -exportArchive \
+          -archivePath "DerivedData/Archive/LiveTradingApp.xcarchive" \
+          -exportOptionsPlist .github/deployment/ExportOptions.plist \
+          -exportPath "DerivedData/ipa"
+
+    - name: Deploy
+      run: |
+        xcrun altool --upload-app \
+          --type ios \
+          --file "DerivedData/ipa/LiveTradingApp.ipa" \
+          --username "${{ secrets.APPSTORE_USERNAME }}" \
+          --password "${{ secrets.APPSTORE_PASSWORD }}" \
+          --verbose
