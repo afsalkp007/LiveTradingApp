@@ -287,6 +287,248 @@ final class TradingTerminalViewModelTests: XCTestCase {
         XCTAssertEqual(sut.orderFeedback, .error(errorMessage))
     }
 
+    func test_startIfNeeded_loadsOnlyOnceAcrossMultipleCalls() async {
+        let loader = KlineLoaderStub(result: .success([makeCandle(offsetSeconds: 0, close: 95_000)]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        await sut.startIfNeeded()
+        await sut.startIfNeeded()
+
+        XCTAssertEqual(loader.requestedTimeframes, [.oneMinute])
+        XCTAssertEqual(stream.streamedTimeframes, [.oneMinute])
+    }
+
+    func test_retryHistoryAndReconnectStream_retriggerLoaderAndMarketStream() async {
+        let loader = KlineLoaderStub(result: .success([makeCandle(offsetSeconds: 0, close: 95_000)]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        await sut.start()
+        await sut.retryHistory()
+        sut.reconnectStream()
+
+        XCTAssertEqual(loader.requestedTimeframes, [.oneMinute, .oneMinute])
+        XCTAssertEqual(stream.streamedTimeframes, [.oneMinute, .oneMinute, .oneMinute])
+    }
+
+    func test_estimatedOrderSummary_andEffectiveInputMode_reflectSideAndInputMode() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
+        let sut = makeSUT(
+            loader: KlineLoaderStub(result: .success([c1])),
+            stream: LiveMarketStreamStub()
+        )
+        XCTAssertNil(sut.estimatedOrderSummary)
+
+        await sut.start()
+        XCTAssertNil(sut.estimatedOrderSummary)
+
+        sut.orderSide = .buy
+        sut.inputMode = .usd
+        sut.amountText = "1000"
+        XCTAssertEqual(sut.effectiveInputMode, .usd)
+        XCTAssertEqual(sut.estimatedOrderSummary, TradingStrings.estimatedReceive("0.0100 BTC"))
+
+        sut.inputMode = .btc
+        sut.amountText = "0.01"
+        XCTAssertEqual(sut.effectiveInputMode, .btc)
+        XCTAssertEqual(sut.estimatedOrderSummary, TradingStrings.estimatedCost("$1,000.00 USD"))
+
+        sut.orderSide = .sell
+        sut.inputMode = .btc
+        sut.amountText = "0.01"
+        XCTAssertEqual(sut.effectiveInputMode, .btc)
+        XCTAssertEqual(sut.estimatedOrderSummary, TradingStrings.estimatedReceive("$1,000.00 USD"))
+
+        sut.inputMode = .usd
+        sut.amountText = "1000"
+        XCTAssertEqual(sut.effectiveInputMode, .usd)
+        XCTAssertEqual(sut.estimatedOrderSummary, TradingStrings.estimatedSell("0.0100 BTC"))
+    }
+
+    func test_validationWarning_andSelectPercentage_coverAllOrderTicketModes() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(
+            loader: KlineLoaderStub(result: .success([c1])),
+            stream: stream
+        )
+
+        await sut.start()
+        XCTAssertNil(sut.validationWarning) // Not live yet
+
+        stream.send(.stateChanged(.connected))
+        stream.send(.tick(MarketTick(price: 100_000, candle: c1, receivedAt: Date())))
+        await waitUntil { sut.connectionState.isLive }
+
+        sut.selectPercentage(0)
+        sut.selectPercentage(1.5)
+        XCTAssertEqual(sut.amountText, "")
+
+        sut.orderSide = .buy
+        sut.inputMode = .usd
+        sut.amountText = "20000"
+        XCTAssertEqual(sut.validationWarning, TradingStrings.validationInsufficientUSD)
+
+        sut.inputMode = .btc
+        sut.selectPercentage(Decimal(string: "0.5")!)
+        XCTAssertEqual(sut.amountText, "0.05")
+        XCTAssertNil(sut.validationWarning)
+        sut.amountText = "0.5"
+        XCTAssertEqual(sut.validationWarning, TradingStrings.validationInsufficientUSD)
+
+        // Buy 0.05 BTC ($5,000) then validate sell presets & warnings
+        sut.amountText = "0.05"
+        await sut.submitOrder()
+
+        sut.orderSide = .sell
+        sut.inputMode = .btc
+        sut.amountText = "0.5"
+        XCTAssertEqual(sut.validationWarning, TradingStrings.validationInsufficientBTC)
+
+        sut.inputMode = .usd
+        sut.selectPercentage(Decimal(string: "0.5")!)
+        XCTAssertEqual(sut.amountText, "2500")
+        XCTAssertNil(sut.validationWarning)
+        sut.amountText = "20000"
+        XCTAssertEqual(sut.validationWarning, TradingStrings.validationInsufficientBTC)
+    }
+
+    func test_sessionChangePercent_andStaleBanners_reflectMarketAndStreamState() async {
+        let loader = KlineLoaderStub(result: .success([]))
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: loader, stream: stream)
+
+        XCTAssertNil(sut.sessionChangePercent)
+        await sut.start()
+        XCTAssertEqual(sut.stalePriceBannerMessage, TradingStrings.connectingBanner)
+
+        stream.send(.stateChanged(.reconnecting(attempt: 3)))
+        await waitUntil { sut.connectionState == .reconnecting(attempt: 3) }
+        XCTAssertEqual(sut.stalePriceBannerMessage, TradingStrings.reconnectingBanner(attempt: 3))
+
+        stream.send(.stateChanged(.failed("timeout")))
+        await waitUntil { sut.connectionState == .failed("timeout") }
+        XCTAssertEqual(sut.stalePriceBannerMessage, TradingStrings.failedStreamBanner(reason: "timeout"))
+
+        stream.send(.stateChanged(.disconnected))
+        await waitUntil { sut.connectionState == .disconnected }
+        XCTAssertEqual(sut.stalePriceBannerMessage, TradingStrings.disconnectedBanner)
+
+        // Tick when initially empty creates candle list and updates neutral direction on equal price
+        let first = Candle(
+            openTime: Date(timeIntervalSince1970: 1_700_000_000),
+            closeTime: Date(timeIntervalSince1970: 1_700_000_059),
+            open: 100_000,
+            high: 110_000,
+            low: 100_000,
+            close: 110_000,
+            volume: 10,
+            isClosed: false
+        )
+        stream.send(.tick(MarketTick(price: 110_000, candle: first, receivedAt: Date())))
+        await waitUntil { sut.candles.count == 1 }
+        XCTAssertEqual(sut.sessionChangePercent, Decimal(10))
+
+        stream.send(.tick(MarketTick(price: 110_000, candle: first, receivedAt: Date())))
+        await waitUntil { sut.previousPriceUSD == 110_000 }
+        XCTAssertEqual(sut.priceDirection, .neutral)
+    }
+
+    func test_mergeLiveCandle_capsHistoryAt120AndIgnoresStaleOlderCandles() async {
+        let initialCandles = (0..<120).map { makeCandle(offsetSeconds: TimeInterval($0 * 60), close: Decimal(90_000 + $0)) }
+        let stream = LiveMarketStreamStub()
+        let sut = makeSUT(loader: KlineLoaderStub(result: .success(initialCandles)), stream: stream)
+
+        await sut.start()
+
+        // Newer candle appends and evicts oldest so count remains 120
+        let newest = makeCandle(offsetSeconds: 120 * 60, close: 99_999, isClosed: false)
+        stream.send(.tick(MarketTick(price: 99_999, candle: newest, receivedAt: Date())))
+        await waitUntil { sut.candles.last == newest }
+        XCTAssertEqual(sut.candles.count, 120)
+        XCTAssertEqual(sut.candles.first?.openTime, initialCandles[1].openTime)
+
+        // Older out-of-order candle is ignored
+        let stale = makeCandle(offsetSeconds: 60, close: 80_000, isClosed: true)
+        stream.send(.tick(MarketTick(price: 80_000, candle: stale, receivedAt: Date())))
+        await waitUntil { sut.livePriceUSD == 80_000 }
+        XCTAssertEqual(sut.candles.last, newest)
+    }
+
+    func test_submitOrderAndStoreErrors_surfaceExpectedFeedbackMessages() async {
+        let c1 = makeCandle(offsetSeconds: 0, close: 100_000)
+        let stream = LiveMarketStreamStub()
+        let store = FailingTradingStoreStub()
+        let engine = PaperTradingEngine(store: store)
+        let sut = TradingTerminalViewModel(
+            klineLoader: KlineLoaderStub(result: .success([c1])),
+            marketStream: stream,
+            tradingEngine: engine
+        )
+
+        await store.setFailLoad(true)
+        await sut.start()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.persistenceLoadHistoryError))
+        await store.setFailLoad(false)
+
+        // Live price unavailable before connected
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.orderLivePriceUnavailableError))
+
+        stream.send(.stateChanged(.connected))
+        stream.send(.tick(MarketTick(price: 100_000, candle: c1, receivedAt: Date())))
+        await waitUntil { sut.connectionState.isLive }
+
+        // Empty amount
+        sut.amountText = ""
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.engineInvalidAmountError))
+
+        // Too small dust order
+        sut.amountText = "0.0001"
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.engineAmountTooSmallError))
+
+        // Insufficient USD / BTC
+        sut.orderSide = .buy
+        sut.inputMode = .usd
+        sut.amountText = "50000"
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.engineInsufficientUSDError))
+
+        sut.orderSide = .sell
+        sut.inputMode = .btc
+        sut.amountText = "1"
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.engineInsufficientBTCError))
+
+        // Store write / reset failures
+        await store.setFailSave(true)
+        await store.setFailReset(true)
+        sut.orderSide = .buy
+        sut.inputMode = .usd
+        sut.amountText = "1000"
+        await sut.submitOrder()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.persistenceSaveOrderError))
+
+        await sut.resetAccount()
+        XCTAssertEqual(sut.orderFeedback, .error(TradingStrings.persistenceResetError))
+    }
+
+    func test_additionalHistoryFailures_mapInvalidRequestAndArbitraryHTTPStatus() async {
+        let cases: [(KlineLoadFailure, String)] = [
+            (.invalidRequest, TradingStrings.historyInvalidRequestError),
+            (.unacceptableStatus(418), TradingStrings.unacceptableStatusError(code: 418))
+        ]
+
+        for (failure, expected) in cases {
+            let sut = makeSUT(loader: KlineLoaderStub(result: .failure(failure)), stream: LiveMarketStreamStub())
+            await sut.start()
+            XCTAssertEqual(sut.historyErrorMessage, expected)
+        }
+    }
+
     // MARK: - Helpers
 
     private func waitUntil(_ condition: () -> Bool) async {
@@ -382,6 +624,31 @@ private actor InMemoryTradingStoreStub: TradingStore {
 
     func resetAccount(initialWallet: WalletBalance) async throws {
         state = TradingAccountState(wallet: initialWallet, trades: [])
+    }
+}
+
+private actor FailingTradingStoreStub: TradingStore {
+    struct StubError: Error {}
+
+    private var failLoad = false
+    private var failSave = false
+    private var failReset = false
+
+    func setFailLoad(_ value: Bool) { failLoad = value }
+    func setFailSave(_ value: Bool) { failSave = value }
+    func setFailReset(_ value: Bool) { failReset = value }
+
+    func loadAccountState() async throws -> TradingAccountState? {
+        if failLoad { throw StubError() }
+        return nil
+    }
+
+    func saveTradeExecution(wallet: WalletBalance, trade: ExecutedTrade) async throws {
+        if failSave { throw StubError() }
+    }
+
+    func resetAccount(initialWallet: WalletBalance) async throws {
+        if failReset { throw StubError() }
     }
 }
 

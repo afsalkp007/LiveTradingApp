@@ -17,8 +17,23 @@ final class TradingFormattersTests: XCTestCase {
     func test_formatSignedUSDAndPercent() {
         XCTAssertEqual(TradingFormatters.formatSignedUSD(1_250), "+$1,250.00")
         XCTAssertEqual(TradingFormatters.formatSignedUSD(-420.5), "-$420.50")
+        XCTAssertEqual(TradingFormatters.formatSignedUSD(0), "$0.00")
         XCTAssertEqual(TradingFormatters.formatSignedPercent(12.5), "+12.50%")
         XCTAssertEqual(TradingFormatters.formatSignedPercent(-4.2), "-4.20%")
+        XCTAssertEqual(TradingFormatters.formatSignedPercent(0), "0.00%")
+    }
+
+    func test_formatCompactChartPrice_formatsWholeDollars() {
+        XCTAssertEqual(TradingFormatters.formatCompactChartPrice(95_420), "$95,420")
+        XCTAssertEqual(TradingFormatters.formatCompactChartPrice(0), "$0")
+    }
+
+    func test_formatInputNumber_usesPOSIXDecimalWithoutGroupingSeparators() {
+        XCTAssertEqual(
+            TradingFormatters.formatInputNumber(Decimal(string: "1234.5678")!, maxFractionDigits: 2),
+            "1234.57"
+        )
+        XCTAssertEqual(TradingFormatters.formatInputNumber(10_000, maxFractionDigits: 8), "10000")
     }
 }
 
