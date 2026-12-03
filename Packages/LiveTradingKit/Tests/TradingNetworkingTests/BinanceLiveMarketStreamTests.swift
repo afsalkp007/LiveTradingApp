@@ -198,7 +198,11 @@ private struct WebSocketEndStubError: Error {}
 private final class WebSocketFactoryStub: WebSocketTaskFactory, @unchecked Sendable {
     private let lock = NSLock()
     private var sockets: [WebSocketTaskStub]
-    private(set) var requestedURLs: [URL] = []
+    private var _requestedURLs: [URL] = []
+
+    var requestedURLs: [URL] {
+        lock.withLock { _requestedURLs }
+    }
 
     init(sockets: [WebSocketTaskStub]) {
         self.sockets = sockets
@@ -206,7 +210,7 @@ private final class WebSocketFactoryStub: WebSocketTaskFactory, @unchecked Senda
 
     func makeTask(with url: URL) -> WebSocketTasking {
         lock.withLock {
-            requestedURLs.append(url)
+            _requestedURLs.append(url)
             if sockets.isEmpty {
                 return WebSocketTaskStub(script: [.failure(WebSocketEndStubError())])
             }
