@@ -1,6 +1,6 @@
 name: Deploy
 
-# Template App Store / TestFlight deployment workflow modeled after essential-feed-case-study.
+# Template App Store / TestFlight deployment workflow.
 # Uses manual dispatch until signing artifacts and repository secrets are configured:
 # - Encrypted files: .github/deployment/profile.mobileprovision.gpg, .github/deployment/certificate.p12.gpg
 # - Export options:  .github/deployment/ExportOptions.plist
