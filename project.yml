@@ -70,7 +70,7 @@ targets:
       - package: LiveTradingKit
         product: TradingUI
 schemes:
-  LiveTradingApp:
+  CI_iOS:
     build:
       targets:
         LiveTradingApp: all
