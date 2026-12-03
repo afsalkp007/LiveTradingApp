@@ -68,6 +68,10 @@ let package = Package(
         .testTarget(
             name: "TradingPresentationTests",
             dependencies: ["TradingPresentation", "TradingDomain"]
+        ),
+        .testTarget(
+            name: "TradingAPIEndToEndTests",
+            dependencies: ["TradingNetworking", "TradingDomain"]
         )
     ]
 )

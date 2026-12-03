@@ -253,4 +253,13 @@ xcodebuild clean build test \
   -sdk iphonesimulator \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
   -enableThreadSanitizer YES
+
+# Live Binance REST & WebSocket End-to-End tests (requires live Binance access)
+cd Packages/LiveTradingKit
+xcodebuild test \
+  -scheme TradingAPIEndToEndTests \
+  CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+  -sdk macosx \
+  -destination 'platform=macOS'
+cd ../..
 ```
