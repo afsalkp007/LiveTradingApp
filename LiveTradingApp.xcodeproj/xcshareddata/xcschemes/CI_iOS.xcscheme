@@ -15,6 +15,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "TradingUI"
+               BuildableName = "TradingUI"
+               BlueprintName = "TradingUI"
+               ReferencedContainer = "container:Packages/LiveTradingKit">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "7FFD1C10DCC35C71A9F8C612"
                BuildableName = "LiveTradingApp.app"
                BlueprintName = "LiveTradingApp"
