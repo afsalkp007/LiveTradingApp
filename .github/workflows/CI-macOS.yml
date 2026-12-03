@@ -19,10 +19,10 @@ jobs:
       run: /usr/bin/xcodebuild -version
 
     - name: Build and Test
+      working-directory: Packages/LiveTradingKit
       run: |
         set -o pipefail
         xcodebuild clean build test \
-          -project LiveTradingApp.xcodeproj \
           -scheme "CI_macOS" \
           CODE_SIGN_IDENTITY="" \
           CODE_SIGNING_REQUIRED=NO \

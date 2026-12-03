@@ -236,13 +236,14 @@ WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
 
 ```bash
 # Business logic & presentation tests on macOS (TradingDomain, TradingNetworking, TradingPersistence, TradingPresentation)
+cd Packages/LiveTradingKit
 xcodebuild clean build test \
-  -project LiveTradingApp.xcodeproj \
   -scheme CI_macOS \
   CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
   -sdk macosx \
   -destination 'platform=macOS' \
   -enableThreadSanitizer YES
+cd ../..
 
 # Full app, UI snapshot, and business-logic test suite on iOS Simulator
 xcodebuild clean build test \

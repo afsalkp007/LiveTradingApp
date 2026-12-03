@@ -18,7 +18,7 @@
                BlueprintIdentifier = "TradingDomain"
                BuildableName = "TradingDomain"
                BlueprintName = "TradingDomain"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -32,7 +32,7 @@
                BlueprintIdentifier = "TradingNetworking"
                BuildableName = "TradingNetworking"
                BlueprintName = "TradingNetworking"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -46,7 +46,7 @@
                BlueprintIdentifier = "TradingPersistence"
                BuildableName = "TradingPersistence"
                BlueprintName = "TradingPersistence"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -60,7 +60,7 @@
                BlueprintIdentifier = "TradingPresentation"
                BuildableName = "TradingPresentation"
                BlueprintName = "TradingPresentation"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -78,7 +78,7 @@
             BlueprintIdentifier = "TradingDomain"
             BuildableName = "TradingDomain"
             BlueprintName = "TradingDomain"
-            ReferencedContainer = "container:Packages/LiveTradingKit">
+            ReferencedContainer = "container:">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -91,7 +91,7 @@
                BlueprintIdentifier = "TradingDomainTests"
                BuildableName = "TradingDomainTests"
                BlueprintName = "TradingDomainTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -103,7 +103,7 @@
                BlueprintIdentifier = "TradingNetworkingTests"
                BuildableName = "TradingNetworkingTests"
                BlueprintName = "TradingNetworkingTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -115,7 +115,7 @@
                BlueprintIdentifier = "TradingPersistenceTests"
                BuildableName = "TradingPersistenceTests"
                BlueprintName = "TradingPersistenceTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -127,7 +127,7 @@
                BlueprintIdentifier = "TradingPresentationTests"
                BuildableName = "TradingPresentationTests"
                BlueprintName = "TradingPresentationTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
+               ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -155,7 +155,7 @@
             BlueprintIdentifier = "TradingDomain"
             BuildableName = "TradingDomain"
             BlueprintName = "TradingDomain"
-            ReferencedContainer = "container:Packages/LiveTradingKit">
+            ReferencedContainer = "container:">
          </BuildableReference>
       </MacroExpansion>
    </ProfileAction>
