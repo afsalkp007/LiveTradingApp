@@ -225,13 +225,6 @@ WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
 1. Clone the repository and open `LiveTradingApp.xcodeproj`.
 2. Select an iOS Simulator (e.g., `iPhone 17`, `iPhone 18 Pro`, or `iPhone Duo`) and press **Run (`⌘R`)**.
 
-> **Physical Device Signing (Credentials Excluded):**
-> Personal team identifiers are excluded via `Configurations/LocalSigning.xcconfig`.
-> ```bash
-> cp Configurations/LocalSigning.xcconfig.template Configurations/LocalSigning.xcconfig
-> ```
-> Set `DEVELOPMENT_TEAM` and `APP_BUNDLE_IDENTIFIER` inside `Configurations/LocalSigning.xcconfig` before running on hardware.
-
 ### Run All Tests
 
 ```bash

@@ -39,8 +39,7 @@ Packages/*/.swiftpm/*
 Packages/*/.swiftpm/xcode/*
 !Packages/*/.swiftpm/xcode/xcshareddata/
 
-# Local Signing Credentials (never commit real-device team/provisioning info)
-Configurations/LocalSigning.xcconfig
+# Signing Credentials (never commit certificates or provisioning profiles)
 *.mobileprovision
 *.p12
 *.cer
