@@ -164,6 +164,11 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
         let streamName = "\(symbol.lowercased())@kline_\(interval.rawValue)"
         let url = baseStreamURL.appendingPathComponent(streamName)
 
+        let socketFactory = self.socketFactory
+        let reconnectDelay = self.reconnectDelay
+        let maxReconnectAttempts = self.maxReconnectAttempts
+        let stallTimeout = self.stallTimeout
+
         return AsyncStream { continuation in
             let activeSocket = ActiveSocketBox()
             let runner = Task {
@@ -183,7 +188,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                     do {
                         var announcedConnected = false
                         while !Task.isCancelled {
-                            let message = try await receiveMessage(from: task, timeout: stallTimeout)
+                            let message = try await Self.receiveMessage(from: task, timeout: stallTimeout)
                             if !announcedConnected {
                                 announcedConnected = true
                                 attempt = 0
@@ -225,7 +230,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
     }
 
     /// Waits for the next socket message, or throws `StreamStall` when the feed goes quiet.
-    private func receiveMessage(from task: WebSocketTasking, timeout: Duration) async throws -> URLSessionWebSocketTask.Message {
+    private static func receiveMessage(from task: WebSocketTasking, timeout: Duration) async throws -> URLSessionWebSocketTask.Message {
         try await withThrowingTaskGroup(of: ReceiveRace.self) { group in
             group.addTask {
                 do {
