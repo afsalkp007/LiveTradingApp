@@ -47,7 +47,7 @@ jobs:
           -sdk iphoneos \
           -project LiveTradingApp.xcodeproj \
           -configuration "Release" \
-          -scheme "CI_iOS" \
+          -scheme "LiveTradingApp" \
           CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
           -derivedDataPath "DerivedData" \
           -archivePath "DerivedData/Archive/LiveTradingApp.xcarchive" | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
