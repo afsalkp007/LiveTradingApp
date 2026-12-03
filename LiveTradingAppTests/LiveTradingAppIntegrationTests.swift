@@ -1,7 +1,5 @@
 import Foundation
-import TradingDomain
-import TradingPersistence
-import TradingPresentation
+import TradingLive
 import XCTest
 @testable import LiveTradingApp
 

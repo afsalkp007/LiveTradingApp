@@ -1,6 +1,5 @@
 import Foundation
-import TradingDomain
-import TradingNetworking
+import TradingLive
 import XCTest
 
 final class TradingAPIEndToEndTests: XCTestCase {

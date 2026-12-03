@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import TradingDomain
 
 public enum PriceDirection: Equatable, Sendable {
     case up

@@ -1,5 +1,5 @@
 import XCTest
-@testable import TradingNetworking
+@testable import TradingLive
 
 final class URLSessionHTTPClientTests: XCTestCase {
 

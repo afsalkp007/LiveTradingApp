@@ -1,6 +1,5 @@
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 
 /// Root trading simulator interface adapting across Portrait, Landscape, and iPhone Duo viewports.
 public struct TradingTerminalView: View {

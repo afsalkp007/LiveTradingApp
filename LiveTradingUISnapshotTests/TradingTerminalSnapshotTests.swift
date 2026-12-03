@@ -1,6 +1,5 @@
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 import TradingUI
 import XCTest
 

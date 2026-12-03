@@ -7,23 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1B3AD4DD423ED5494A986098 /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 5E884F1771145D1CF45E4F23 /* TradingDomain */; };
+		1B3AD4DD423ED5494A986098 /* TradingLive in Frameworks */ = {isa = PBXBuildFile; productRef = 4A0FE36D437DB1085F86FF03 /* TradingLive */; };
 		20DF747F85939BAC53A5EB8D /* XCTestCase+Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD68DEDA4415A227C19E2BA /* XCTestCase+Snapshot.swift */; };
-		24BC9E33A52BA0E2411B1653 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */; };
-		34674B5FB0D1FD11422B3241 /* TradingNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = D8E4ED4D4AD80DA706B20281 /* TradingNetworking */; };
-		67B8048BD0162DE867848B7E /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 075007CB1F864F1971858A31 /* TradingDomain */; };
-		6B00480F313D97CD10D89AD2 /* TradingDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */; };
-		77FA3BA550DCE7CF09FAA438 /* TradingNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = F9E40A596FEAC66D007B98EB /* TradingNetworking */; };
-		828C3890E7E528464456447B /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */; };
-		9A1386F5B872E4EC90DAB6A9 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7D09E7F47EA422EC0461921D /* TradingUI */; };
-		A146B2C9F533436839C3241D /* TradingPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5D695075F9B8F2039EB6A242 /* TradingPersistence */; };
+		34674B5FB0D1FD11422B3241 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AE3672C30469AECAC1C8641 /* TradingUI */; };
+		67B8048BD0162DE867848B7E /* TradingLive in Frameworks */ = {isa = PBXBuildFile; productRef = 73F2F3F05D1031F083BD5714 /* TradingLive */; };
+		6B00480F313D97CD10D89AD2 /* TradingLive in Frameworks */ = {isa = PBXBuildFile; productRef = 8A7ACC3B031357C20380BB5C /* TradingLive */; };
+		77FA3BA550DCE7CF09FAA438 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7D09E7F47EA422EC0461921D /* TradingUI */; };
 		BAFD5F780B936ADF93FA5922 /* AppLaunchExperienceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAADF069FF4A4EB24725B5E4 /* AppLaunchExperienceView.swift */; };
-		C1D787E0678F4449754EF803 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = 96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */; };
-		C6829B53D7ACCEEF321390D5 /* TradingPresentation in Frameworks */ = {isa = PBXBuildFile; productRef = E701C55A6EB05CA609022B59 /* TradingPresentation */; };
-		CF5F7081C1381DF234E7BFAF /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AE3672C30469AECAC1C8641 /* TradingUI */; };
+		C1D787E0678F4449754EF803 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = EBF230A63FF04E3916DC1582 /* TradingUI */; };
 		DE15E0C91EC34F1100AB97DE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */; };
 		E0E06A2EB8C52D345233F5B5 /* LiveTradingAppIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E655C0A0EDE8B984E4177E1 /* LiveTradingAppIntegrationTests.swift */; };
-		E8C787E125EB82B1D020BF81 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = EBF230A63FF04E3916DC1582 /* TradingUI */; };
 		F1AE2E0722287BF89E35028E /* AppComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D886B7D2C5375F99C766FF78 /* AppComposer.swift */; };
 		F1EE6E148231C762DCD3FE5D /* TradingTerminalSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4690D0C8695F26B4DD0FA62 /* TradingTerminalSnapshotTests.swift */; };
 		F3DB27360D3E263B010DC137 /* MyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E72A458E6BBE93391F83221 /* MyApp.swift */; };
@@ -73,11 +66,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				67B8048BD0162DE867848B7E /* TradingDomain in Frameworks */,
-				77FA3BA550DCE7CF09FAA438 /* TradingNetworking in Frameworks */,
-				828C3890E7E528464456447B /* TradingPersistence in Frameworks */,
-				24BC9E33A52BA0E2411B1653 /* TradingPresentation in Frameworks */,
-				9A1386F5B872E4EC90DAB6A9 /* TradingUI in Frameworks */,
+				67B8048BD0162DE867848B7E /* TradingLive in Frameworks */,
+				77FA3BA550DCE7CF09FAA438 /* TradingUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,9 +75,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1B3AD4DD423ED5494A986098 /* TradingDomain in Frameworks */,
-				C1D787E0678F4449754EF803 /* TradingPresentation in Frameworks */,
-				E8C787E125EB82B1D020BF81 /* TradingUI in Frameworks */,
+				1B3AD4DD423ED5494A986098 /* TradingLive in Frameworks */,
+				C1D787E0678F4449754EF803 /* TradingUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -95,11 +84,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6B00480F313D97CD10D89AD2 /* TradingDomain in Frameworks */,
-				34674B5FB0D1FD11422B3241 /* TradingNetworking in Frameworks */,
-				A146B2C9F533436839C3241D /* TradingPersistence in Frameworks */,
-				C6829B53D7ACCEEF321390D5 /* TradingPresentation in Frameworks */,
-				CF5F7081C1381DF234E7BFAF /* TradingUI in Frameworks */,
+				6B00480F313D97CD10D89AD2 /* TradingLive in Frameworks */,
+				34674B5FB0D1FD11422B3241 /* TradingUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -204,10 +190,7 @@
 			);
 			name = LiveTradingApp;
 			packageProductDependencies = (
-				075007CB1F864F1971858A31 /* TradingDomain */,
-				F9E40A596FEAC66D007B98EB /* TradingNetworking */,
-				C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */,
-				FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */,
+				73F2F3F05D1031F083BD5714 /* TradingLive */,
 				7D09E7F47EA422EC0461921D /* TradingUI */,
 			);
 			productName = LiveTradingApp;
@@ -228,10 +211,7 @@
 			);
 			name = LiveTradingAppTests;
 			packageProductDependencies = (
-				1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */,
-				D8E4ED4D4AD80DA706B20281 /* TradingNetworking */,
-				5D695075F9B8F2039EB6A242 /* TradingPersistence */,
-				E701C55A6EB05CA609022B59 /* TradingPresentation */,
+				8A7ACC3B031357C20380BB5C /* TradingLive */,
 				6AE3672C30469AECAC1C8641 /* TradingUI */,
 			);
 			productName = LiveTradingAppTests;
@@ -252,8 +232,7 @@
 			);
 			name = LiveTradingUISnapshotTests;
 			packageProductDependencies = (
-				5E884F1771145D1CF45E4F23 /* TradingDomain */,
-				96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */,
+				4A0FE36D437DB1085F86FF03 /* TradingLive */,
 				EBF230A63FF04E3916DC1582 /* TradingUI */,
 			);
 			productName = LiveTradingUISnapshotTests;
@@ -467,57 +446,29 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		075007CB1F864F1971858A31 /* TradingDomain */ = {
+		4A0FE36D437DB1085F86FF03 /* TradingLive */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = TradingDomain;
-		};
-		1E7C25B8B616AD3A1D23ADA3 /* TradingDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingDomain;
-		};
-		5D695075F9B8F2039EB6A242 /* TradingPersistence */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingPersistence;
-		};
-		5E884F1771145D1CF45E4F23 /* TradingDomain */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingDomain;
+			productName = TradingLive;
 		};
 		6AE3672C30469AECAC1C8641 /* TradingUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TradingUI;
 		};
+		73F2F3F05D1031F083BD5714 /* TradingLive */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TradingLive;
+		};
 		7D09E7F47EA422EC0461921D /* TradingUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TradingUI;
 		};
-		96A50EFD0B1BE27D522EBAB1 /* TradingPresentation */ = {
+		8A7ACC3B031357C20380BB5C /* TradingLive */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = TradingPresentation;
-		};
-		C712CFEBC7347ABB0DD9A3FC /* TradingPersistence */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingPersistence;
-		};
-		D8E4ED4D4AD80DA706B20281 /* TradingNetworking */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingNetworking;
-		};
-		E701C55A6EB05CA609022B59 /* TradingPresentation */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingPresentation;
+			productName = TradingLive;
 		};
 		EBF230A63FF04E3916DC1582 /* TradingUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TradingUI;
-		};
-		F9E40A596FEAC66D007B98EB /* TradingNetworking */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingNetworking;
-		};
-		FEBDC8A6B8D884AABD60F9FB /* TradingPresentation */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = TradingPresentation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

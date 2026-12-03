@@ -1,6 +1,5 @@
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 
 /// Displays dynamic total portfolio value, P&L, and dual USD / BTC wallet balances.
 struct PortfolioSummaryCard: View {

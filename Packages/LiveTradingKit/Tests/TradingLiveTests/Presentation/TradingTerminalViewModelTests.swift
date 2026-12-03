@@ -1,6 +1,5 @@
 import XCTest
-import TradingDomain
-@testable import TradingPresentation
+@testable import TradingLive
 
 @MainActor
 final class TradingTerminalViewModelTests: XCTestCase {

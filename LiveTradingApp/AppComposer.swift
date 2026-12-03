@@ -1,8 +1,5 @@
 import Foundation
-import TradingDomain
-import TradingNetworking
-import TradingPersistence
-import TradingPresentation
+import TradingLive
 import TradingUI
 
 /// Composition root assembling networking, persistence, trading engine, and UI modules.

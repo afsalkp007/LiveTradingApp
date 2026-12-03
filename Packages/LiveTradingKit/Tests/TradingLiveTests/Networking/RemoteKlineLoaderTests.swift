@@ -1,6 +1,5 @@
 import XCTest
-import TradingDomain
-@testable import TradingNetworking
+@testable import TradingLive
 
 final class RemoteKlineLoaderTests: XCTestCase {
 

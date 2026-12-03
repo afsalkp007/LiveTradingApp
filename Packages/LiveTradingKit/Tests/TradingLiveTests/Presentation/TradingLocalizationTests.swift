@@ -1,5 +1,5 @@
 import XCTest
-@testable import TradingPresentation
+@testable import TradingLive
 
 final class TradingLocalizationTests: XCTestCase {
 

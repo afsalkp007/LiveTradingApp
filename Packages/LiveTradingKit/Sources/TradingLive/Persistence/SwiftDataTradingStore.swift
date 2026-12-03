@@ -1,6 +1,5 @@
 import Foundation
 import SwiftData
-import TradingDomain
 
 /// Locale-independent decimal text for on-device balances and trade amounts.
 enum POSIXDecimal {

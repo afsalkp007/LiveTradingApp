@@ -15,51 +15,9 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingDomain"
-               BuildableName = "TradingDomain"
-               BlueprintName = "TradingDomain"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingNetworking"
-               BuildableName = "TradingNetworking"
-               BlueprintName = "TradingNetworking"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPersistence"
-               BuildableName = "TradingPersistence"
-               BlueprintName = "TradingPersistence"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </BuildActionEntry>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPresentation"
-               BuildableName = "TradingPresentation"
-               BlueprintName = "TradingPresentation"
+               BlueprintIdentifier = "TradingLive"
+               BuildableName = "TradingLive"
+               BlueprintName = "TradingLive"
                ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
@@ -75,9 +33,9 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "TradingDomain"
-            BuildableName = "TradingDomain"
-            BlueprintName = "TradingDomain"
+            BlueprintIdentifier = "TradingLive"
+            BuildableName = "TradingLive"
+            BlueprintName = "TradingLive"
             ReferencedContainer = "container:">
          </BuildableReference>
       </MacroExpansion>
@@ -87,42 +45,9 @@
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingDomainTests"
-               BuildableName = "TradingDomainTests"
-               BlueprintName = "TradingDomainTests"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingNetworkingTests"
-               BuildableName = "TradingNetworkingTests"
-               BlueprintName = "TradingNetworkingTests"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPersistenceTests"
-               BuildableName = "TradingPersistenceTests"
-               BlueprintName = "TradingPersistenceTests"
-               ReferencedContainer = "container:">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPresentationTests"
-               BuildableName = "TradingPresentationTests"
-               BlueprintName = "TradingPresentationTests"
+               BlueprintIdentifier = "TradingLiveTests"
+               BuildableName = "TradingLiveTests"
+               BlueprintName = "TradingLiveTests"
                ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>
@@ -148,9 +73,9 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "TradingDomain"
-            BuildableName = "TradingDomain"
-            BlueprintName = "TradingDomain"
+            BlueprintIdentifier = "TradingLive"
+            BuildableName = "TradingLive"
+            BlueprintName = "TradingLive"
             ReferencedContainer = "container:">
          </BuildableReference>
       </MacroExpansion>
@@ -163,4 +88,3 @@
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
-

@@ -1,6 +1,5 @@
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 
 /// Chronological on-device ledger of simulated market orders.
 struct TradeLedgerView: View {

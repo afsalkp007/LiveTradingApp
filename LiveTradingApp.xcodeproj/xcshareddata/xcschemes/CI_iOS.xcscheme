@@ -109,42 +109,9 @@
             testExecutionOrdering = "random">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingDomainTests"
-               BuildableName = "TradingDomainTests"
-               BlueprintName = "TradingDomainTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingNetworkingTests"
-               BuildableName = "TradingNetworkingTests"
-               BlueprintName = "TradingNetworkingTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPersistenceTests"
-               BuildableName = "TradingPersistenceTests"
-               BlueprintName = "TradingPersistenceTests"
-               ReferencedContainer = "container:Packages/LiveTradingKit">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            testExecutionOrdering = "random">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TradingPresentationTests"
-               BuildableName = "TradingPresentationTests"
-               BlueprintName = "TradingPresentationTests"
+               BlueprintIdentifier = "TradingLiveTests"
+               BuildableName = "TradingLiveTests"
+               BlueprintName = "TradingLiveTests"
                ReferencedContainer = "container:Packages/LiveTradingKit">
             </BuildableReference>
          </TestableReference>

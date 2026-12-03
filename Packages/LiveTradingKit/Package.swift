@@ -9,38 +9,14 @@ let package = Package(
         .macOS(.v14)
     ],
     products: [
-        .library(name: "TradingDomain", targets: ["TradingDomain"]),
-        .library(name: "TradingNetworking", targets: ["TradingNetworking"]),
-        .library(name: "TradingPersistence", targets: ["TradingPersistence"]),
-        .library(name: "TradingPresentation", targets: ["TradingPresentation"]),
+        .library(name: "TradingLive", targets: ["TradingLive"]),
         .library(name: "TradingUI", targets: ["TradingUI"])
     ],
     targets: [
         .target(
-            name: "TradingDomain",
-            swiftSettings: [
-                .enableExperimentalFeature("StrictConcurrency")
-            ]
-        ),
-        .target(
-            name: "TradingNetworking",
-            dependencies: ["TradingDomain"],
-            swiftSettings: [
-                .enableExperimentalFeature("StrictConcurrency")
-            ]
-        ),
-        .target(
-            name: "TradingPersistence",
-            dependencies: ["TradingDomain"],
-            swiftSettings: [
-                .enableExperimentalFeature("StrictConcurrency")
-            ]
-        ),
-        .target(
-            name: "TradingPresentation",
-            dependencies: ["TradingDomain"],
+            name: "TradingLive",
             resources: [
-                .process("Resources")
+                .process("Presentation/Resources")
             ],
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
@@ -48,31 +24,18 @@ let package = Package(
         ),
         .target(
             name: "TradingUI",
-            dependencies: ["TradingDomain", "TradingPresentation"],
+            dependencies: ["TradingLive"],
             swiftSettings: [
                 .enableExperimentalFeature("StrictConcurrency")
             ]
         ),
         .testTarget(
-            name: "TradingDomainTests",
-            dependencies: ["TradingDomain"]
-        ),
-        .testTarget(
-            name: "TradingNetworkingTests",
-            dependencies: ["TradingNetworking", "TradingDomain"]
-        ),
-        .testTarget(
-            name: "TradingPersistenceTests",
-            dependencies: ["TradingPersistence", "TradingDomain"]
-        ),
-        .testTarget(
-            name: "TradingPresentationTests",
-            dependencies: ["TradingPresentation", "TradingDomain"]
+            name: "TradingLiveTests",
+            dependencies: ["TradingLive"]
         ),
         .testTarget(
             name: "TradingAPIEndToEndTests",
-            dependencies: ["TradingNetworking", "TradingDomain"]
+            dependencies: ["TradingLive"]
         )
     ]
 )
-

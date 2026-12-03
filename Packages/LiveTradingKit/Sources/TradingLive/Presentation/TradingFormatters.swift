@@ -1,5 +1,4 @@
 import Foundation
-import TradingDomain
 
 /// Locale-consistent financial formatters ensuring BTCUSDT market data displays as USD.
 public enum TradingFormatters {

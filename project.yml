@@ -22,13 +22,7 @@ targets:
       Release: Configurations/LiveTradingAppTarget-Release.xcconfig
     dependencies:
       - package: LiveTradingKit
-        product: TradingDomain
-      - package: LiveTradingKit
-        product: TradingNetworking
-      - package: LiveTradingKit
-        product: TradingPersistence
-      - package: LiveTradingKit
-        product: TradingPresentation
+        product: TradingLive
       - package: LiveTradingKit
         product: TradingUI
   LiveTradingAppTests:
@@ -42,13 +36,7 @@ targets:
     dependencies:
       - target: LiveTradingApp
       - package: LiveTradingKit
-        product: TradingDomain
-      - package: LiveTradingKit
-        product: TradingNetworking
-      - package: LiveTradingKit
-        product: TradingPersistence
-      - package: LiveTradingKit
-        product: TradingPresentation
+        product: TradingLive
       - package: LiveTradingKit
         product: TradingUI
   LiveTradingUISnapshotTests:
@@ -64,9 +52,7 @@ targets:
     dependencies:
       - target: LiveTradingApp
       - package: LiveTradingKit
-        product: TradingDomain
-      - package: LiveTradingKit
-        product: TradingPresentation
+        product: TradingLive
       - package: LiveTradingKit
         product: TradingUI
 schemes:

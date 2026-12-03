@@ -235,7 +235,7 @@ WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
 ### Run All Tests
 
 ```bash
-# Business logic & presentation tests on macOS (TradingDomain, TradingNetworking, TradingPersistence, TradingPresentation)
+# Business logic & presentation tests on macOS (TradingLive: Domain, Networking, Persistence, Presentation)
 cd Packages/LiveTradingKit
 xcodebuild clean build test \
   -scheme CI_macOS \

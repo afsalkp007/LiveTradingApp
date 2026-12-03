@@ -1,5 +1,4 @@
 import Foundation
-import TradingDomain
 
 /// Minimal interface over `URLSessionWebSocketTask` for deterministic testing.
 public protocol WebSocketTasking: Sendable {

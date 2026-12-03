@@ -1,6 +1,5 @@
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 
 /// Offline simulated market order ticket supporting USD/BTC sizing and live-stream safety guards.
 struct OrderTicketView: View {

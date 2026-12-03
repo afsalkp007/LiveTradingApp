@@ -1,5 +1,4 @@
 import Foundation
-import TradingDomain
 
 /// Lightweight thread-safe in-memory `TradingStore` for unit tests and SwiftUI Previews.
 public actor InMemoryTradingStore: TradingStore {

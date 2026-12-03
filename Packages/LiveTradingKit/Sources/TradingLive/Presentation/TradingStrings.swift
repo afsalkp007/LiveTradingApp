@@ -8,7 +8,7 @@ public enum TradingStrings {
     private final class BundleToken {}
 
     private static func resolveResourceBundle() -> Bundle {
-        let bundleName = "LiveTradingKit_TradingPresentation"
+        let bundleName = "LiveTradingKit_TradingLive"
         let tokenBundle = Bundle(for: BundleToken.self)
 
         var searchRoots: [URL] = [

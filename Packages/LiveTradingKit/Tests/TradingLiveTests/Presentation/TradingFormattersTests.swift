@@ -1,6 +1,5 @@
 import XCTest
-import TradingDomain
-@testable import TradingPresentation
+@testable import TradingLive
 
 final class TradingFormattersTests: XCTestCase {
 

@@ -1,5 +1,4 @@
 import Foundation
-import TradingDomain
 
 /// Maps Binance `/api/v3/klines` REST payloads into domain `Candle` models.
 public enum BinanceKlineMapper {

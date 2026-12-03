@@ -1,5 +1,5 @@
 import XCTest
-@testable import TradingDomain
+@testable import TradingLive
 
 final class PaperTradingEngineTests: XCTestCase {
 

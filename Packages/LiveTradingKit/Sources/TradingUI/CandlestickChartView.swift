@@ -1,7 +1,6 @@
 import Charts
 import SwiftUI
-import TradingDomain
-import TradingPresentation
+import TradingLive
 
 /// Interactive K-Line candlestick chart built with Swift Charts.
 struct CandlestickChartView: View {

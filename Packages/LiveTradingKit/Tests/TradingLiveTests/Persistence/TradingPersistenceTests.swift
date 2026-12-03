@@ -1,6 +1,5 @@
 import XCTest
-import TradingDomain
-@testable import TradingPersistence
+@testable import TradingLive
 
 final class TradingPersistenceTests: XCTestCase {
 
