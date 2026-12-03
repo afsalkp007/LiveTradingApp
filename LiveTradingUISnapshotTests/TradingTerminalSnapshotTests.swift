@@ -47,6 +47,34 @@ final class TradingTerminalSnapshotTests: XCTestCase {
         assert(snapshot: image, named: "terminal_iphone_duo_dark")
     }
 
+    func test_terminal_historyErrorAndEmptyLedger_darkMode() {
+        let store = SnapshotTradingStore(state: nil)
+        let engine = PaperTradingEngine(store: store)
+        let loader = DeterministicKlineLoader(result: .failure(KlineLoadFailure.connectivity))
+        let stream = DeterministicMarketStream(connectionState: .failed("Socket error"), tickCandle: nil)
+        let vm = TradingTerminalViewModel(
+            klineLoader: loader,
+            marketStream: stream,
+            tradingEngine: engine,
+            initialConnectionState: .failed("Socket error")
+        )
+
+        let view = TradingTerminalView(viewModel: vm)
+        let image = snapshot(for: view, size: CGSize(width: 393, height: 1260), interfaceStyle: .dark)
+        assert(snapshot: image, named: "terminal_history_error_empty_dark")
+    }
+
+    func test_terminal_sellValidationWarning_lightMode() {
+        let vm = makePopulatedViewModel(connectionState: .connected)
+        vm.orderSide = .sell
+        vm.inputMode = .btc
+        vm.amountText = "1.5"
+
+        let view = TradingTerminalView(viewModel: vm)
+        let image = snapshot(for: view, size: CGSize(width: 393, height: 1260), interfaceStyle: .light)
+        assert(snapshot: image, named: "terminal_sell_validation_light")
+    }
+
     // MARK: - Deterministic Fixtures
 
     private func makePopulatedViewModel(connectionState: StreamConnectionState) -> TradingTerminalViewModel {
@@ -76,8 +104,8 @@ final class TradingTerminalSnapshotTests: XCTestCase {
 
         let store = SnapshotTradingStore(state: TradingAccountState(wallet: wallet, trades: trades))
         let engine = PaperTradingEngine(store: store)
-        let loader = DeterministicKlineLoader(candles: candles)
-        let stream = DeterministicMarketStream(connectionState: connectionState, tickCandle: candles.last!)
+        let loader = DeterministicKlineLoader(result: .success(candles))
+        let stream = DeterministicMarketStream(connectionState: connectionState, tickCandle: candles.last)
 
         let vm = TradingTerminalViewModel(
             klineLoader: loader,
@@ -120,22 +148,22 @@ final class TradingTerminalSnapshotTests: XCTestCase {
 }
 
 private final class DeterministicKlineLoader: KlineLoader, @unchecked Sendable {
-    private let candles: [Candle]
+    private let result: Result<[Candle], Error>
 
-    init(candles: [Candle]) {
-        self.candles = candles
+    init(result: Result<[Candle], Error>) {
+        self.result = result
     }
 
     func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
-        candles
+        try result.get()
     }
 }
 
 private final class DeterministicMarketStream: LiveMarketStream, @unchecked Sendable {
     private let connectionState: StreamConnectionState
-    private let tickCandle: Candle
+    private let tickCandle: Candle?
 
-    init(connectionState: StreamConnectionState, tickCandle: Candle) {
+    init(connectionState: StreamConnectionState, tickCandle: Candle?) {
         self.connectionState = connectionState
         self.tickCandle = tickCandle
     }
@@ -143,7 +171,9 @@ private final class DeterministicMarketStream: LiveMarketStream, @unchecked Send
     func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
         AsyncStream { continuation in
             continuation.yield(.stateChanged(connectionState))
-            continuation.yield(.tick(MarketTick(price: tickCandle.close, candle: tickCandle, receivedAt: tickCandle.closeTime)))
+            if let tickCandle {
+                continuation.yield(.tick(MarketTick(price: tickCandle.close, candle: tickCandle, receivedAt: tickCandle.closeTime)))
+            }
         }
     }
 }
