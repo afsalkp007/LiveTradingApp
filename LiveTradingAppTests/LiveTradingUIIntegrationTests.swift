@@ -4,7 +4,7 @@ import XCTest
 @testable import LiveTradingApp
 
 @MainActor
-final class LiveTradingAppIntegrationTests: XCTestCase {
+final class LiveTradingUIIntegrationTests: XCTestCase {
 
     func test_endToEndPaperTradingAndRestartPersistence() async throws {
         let storeURL = makeTemporaryStoreURL()

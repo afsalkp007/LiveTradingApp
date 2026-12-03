@@ -6,7 +6,7 @@ import XCTest
 @testable import LiveTradingApp
 
 @MainActor
-final class TradingAcceptanceTests: XCTestCase {
+final class LiveTradingAcceptanceTests: XCTestCase {
 
     func test_onFirstLaunch_whenOnline_persistsSeedLoadsCandlesAndStreamsLivePrice() async throws {
         let storeURL = makeTemporaryStoreURL()
