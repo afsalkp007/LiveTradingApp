@@ -228,7 +228,7 @@ WSS wss://stream.binance.com:9443/ws/btcusdt@kline_1m
 ### Run All Tests
 
 ```bash
-# Business logic & presentation tests on macOS (TradingLive: Domain, Networking, Persistence, Presentation)
+# Business logic, presentation & SwiftData cache integration tests on macOS (TradingLiveTests + TradingCacheIntegrationTests)
 cd Packages/LiveTradingKit
 xcodebuild clean build test \
   -scheme CI_macOS \
@@ -236,6 +236,15 @@ xcodebuild clean build test \
   -sdk macosx \
   -destination 'platform=macOS' \
   -enableThreadSanitizer YES
+cd ../..
+
+# Standalone SwiftData cache integration tests
+cd Packages/LiveTradingKit
+xcodebuild test \
+  -scheme TradingCacheIntegrationTests \
+  CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO \
+  -sdk macosx \
+  -destination 'platform=macOS'
 cd ../..
 
 # Full app, UI snapshot, and business-logic test suite on iOS Simulator

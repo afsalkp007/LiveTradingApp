@@ -22,18 +22,6 @@ final class TradingPersistenceTests: XCTestCase {
         XCTAssertNil(POSIXDecimal.decode("not-a-number"))
     }
 
-    // MARK: - SwiftDataTradingStore (On-Disk Integration & Restart Persistence)
-
-    func test_swiftDataStore_persistsBalancesAndChronologicalTradesAcrossReinstantiation() async throws {
-        let storeURL = makeTemporaryStoreURL()
-        defer { cleanupStoreFiles(at: storeURL) }
-
-        try await assertTradingStoreBehavior(
-            makeStore: { try SwiftDataTradingStore(storeURL: storeURL) },
-            reopenStore: { try SwiftDataTradingStore(storeURL: storeURL) }
-        )
-    }
-
     // MARK: - Shared Store Spec
 
     private func assertTradingStoreBehavior(
@@ -73,31 +61,15 @@ final class TradingPersistenceTests: XCTestCase {
         )
         try await store.saveTradeExecution(wallet: wallet2, trade: trade2)
 
-        // Simulate app restart by instantiating a brand new store pointing to the same DB
-        let restartedStore = try reopenStore()
-        let loaded = try await restartedStore.loadAccountState()
+        let reloadedStore = try reopenStore()
+        let loaded = try await reloadedStore.loadAccountState()
 
         XCTAssertEqual(loaded?.wallet, wallet2)
         XCTAssertEqual(loaded?.trades, [trade2, trade1])
 
-        try await restartedStore.resetAccount(initialWallet: .initial)
+        try await reloadedStore.resetAccount(initialWallet: .initial)
         let afterReset = try await reopenStore().loadAccountState()
         XCTAssertEqual(afterReset?.wallet, .initial)
         XCTAssertEqual(afterReset?.trades, [])
-    }
-
-    // MARK: - Helpers
-
-    private func makeTemporaryStoreURL() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent("LiveTradingTests-\(UUID().uuidString)")
-            .appendingPathExtension("sqlite")
-    }
-
-    private func cleanupStoreFiles(at url: URL) {
-        let fm = FileManager.default
-        for suffix in ["", "-wal", "-shm"] {
-            try? fm.removeItem(atPath: url.path + suffix)
-        }
     }
 }

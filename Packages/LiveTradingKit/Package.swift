@@ -34,6 +34,10 @@ let package = Package(
             dependencies: ["TradingLive"]
         ),
         .testTarget(
+            name: "TradingCacheIntegrationTests",
+            dependencies: ["TradingLive"]
+        ),
+        .testTarget(
             name: "TradingAPIEndToEndTests",
             dependencies: ["TradingLive"]
         )
