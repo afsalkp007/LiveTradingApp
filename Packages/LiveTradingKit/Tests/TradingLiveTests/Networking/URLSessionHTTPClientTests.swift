@@ -42,6 +42,27 @@ final class URLSessionHTTPClientTests: XCTestCase {
         }
     }
 
+    func test_getFromURL_failsOnNonHTTPURLResponse() async {
+        let url = URL(string: "https://example.com/klines")!
+        let nonHTTPResponse = URLResponse(url: url, mimeType: "text/plain", expectedContentLength: 2, textEncodingName: nil)
+        URLProtocolStub.stub(data: Data("ok".utf8), response: nonHTTPResponse, error: nil)
+        let sut = makeSUT()
+
+        do {
+            _ = try await sut.get(from: url)
+            XCTFail("Expected unexpectedResponseType error")
+        } catch URLSessionHTTPClient.Error.unexpectedResponseType {
+            // Expected error
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+
+    func test_convenienceInit_configuresClient() {
+        let sut = URLSessionHTTPClient(requestTimeout: 5, resourceTimeout: 10)
+        XCTAssertNotNil(sut)
+    }
+
     private func makeSUT() -> URLSessionHTTPClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [URLProtocolStub.self]
