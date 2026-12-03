@@ -10,20 +10,60 @@ enum AppComposer {
     }
 
     static func makeRootView(storeURL: URL? = nil, inMemory: Bool = false) -> TradingTerminalView {
-        let viewModel = makeTerminalViewModel(storeURL: storeURL, inMemory: inMemory)
-        return TradingTerminalView(viewModel: viewModel)
+        makeRootScene(storeURL: storeURL, inMemory: inMemory).view
+    }
+
+    static func makeRootScene(
+        storeURL: URL? = nil,
+        inMemory: Bool = false,
+        httpClient: HTTPClient? = nil,
+        socketFactory: WebSocketTaskFactory? = nil,
+        loaderRetryDelay: (@Sendable (Int) -> Duration)? = nil,
+        streamReconnectDelay: (@Sendable (Int) -> Duration)? = nil,
+        makeStore: (() throws -> TradingStore)? = nil
+    ) -> (view: TradingTerminalView, viewModel: TradingTerminalViewModel) {
+        let viewModel = makeTerminalViewModel(
+            storeURL: storeURL,
+            inMemory: inMemory,
+            httpClient: httpClient,
+            socketFactory: socketFactory,
+            loaderRetryDelay: loaderRetryDelay,
+            streamReconnectDelay: streamReconnectDelay,
+            makeStore: makeStore
+        )
+        return (TradingTerminalView(viewModel: viewModel), viewModel)
     }
 
     static func makeTerminalViewModel(
         storeURL: URL? = nil,
         inMemory: Bool = false,
+        httpClient: HTTPClient? = nil,
+        socketFactory: WebSocketTaskFactory? = nil,
         klineLoader: KlineLoader? = nil,
         marketStream: LiveMarketStream? = nil,
+        loaderRetryDelay: (@Sendable (Int) -> Duration)? = nil,
+        streamReconnectDelay: (@Sendable (Int) -> Duration)? = nil,
         makeStore: (() throws -> TradingStore)? = nil
     ) -> TradingTerminalViewModel {
-        let httpClient = URLSessionHTTPClient()
-        let loader = klineLoader ?? RemoteKlineLoader(client: httpClient)
-        let stream = marketStream ?? BinanceLiveMarketStream()
+        let resolvedHTTPClient = httpClient ?? URLSessionHTTPClient()
+        let loader: KlineLoader = klineLoader ?? {
+            if let loaderRetryDelay {
+                return RemoteKlineLoader(client: resolvedHTTPClient, retryDelay: loaderRetryDelay)
+            }
+            return RemoteKlineLoader(client: resolvedHTTPClient)
+        }()
+
+        let resolvedSocketFactory = socketFactory ?? URLSessionWebSocketFactory()
+        let stream: LiveMarketStream = marketStream ?? {
+            if let streamReconnectDelay {
+                return BinanceLiveMarketStream(
+                    socketFactory: resolvedSocketFactory,
+                    reconnectDelay: streamReconnectDelay
+                )
+            }
+            return BinanceLiveMarketStream(socketFactory: resolvedSocketFactory)
+        }()
+
         let resolved = resolveStore(storeURL: storeURL, inMemory: inMemory, makeStore: makeStore)
 
         let engine = PaperTradingEngine(store: resolved.store)
