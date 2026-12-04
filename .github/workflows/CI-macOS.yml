@@ -20,13 +20,4 @@ jobs:
 
     - name: Build and Test
       working-directory: Packages/LiveTradingKit
-      run: |
-        set -o pipefail
-        xcodebuild clean build test \
-          -scheme "CI_macOS" \
-          CODE_SIGN_IDENTITY="" \
-          CODE_SIGNING_REQUIRED=NO \
-          -sdk macosx \
-          -destination "platform=macOS" \
-          -enableThreadSanitizer YES \
-          ONLY_ACTIVE_ARCH=YES | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
+      run: set -o pipefail && xcodebuild clean build test -scheme "CI_macOS" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO -sdk macosx -destination "platform=macOS" -enableThreadSanitizer YES ONLY_ACTIVE_ARCH=YES | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
