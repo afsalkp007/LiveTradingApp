@@ -14,8 +14,8 @@ final class URLSessionHTTPClientTests: XCTestCase {
     }
 
     func test_getFromURL_performsGETRequestAndDeliversDataAndResponse() async throws {
-        let url = URL(string: "https://example.com/klines")!
-        let expectedData = Data("ok".utf8)
+        let url = anyURL()
+        let expectedData = anyData()
         let expectedResponse = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
 
         URLProtocolStub.stub(data: expectedData, response: expectedResponse, error: nil)
@@ -29,8 +29,8 @@ final class URLSessionHTTPClientTests: XCTestCase {
     }
 
     func test_getFromURL_failsOnRequestError() async {
-        let url = URL(string: "https://example.com/klines")!
-        let expectedError = NSError(domain: "any", code: 42)
+        let url = anyURL()
+        let expectedError = anyNSError()
         URLProtocolStub.stub(data: nil, response: nil, error: expectedError)
         let sut = makeSUT()
 
@@ -38,14 +38,14 @@ final class URLSessionHTTPClientTests: XCTestCase {
             _ = try await sut.get(from: url)
             XCTFail("Expected error")
         } catch {
-            XCTAssertEqual((error as NSError).code, 42)
+            XCTAssertEqual((error as NSError).code, expectedError.code)
         }
     }
 
     func test_getFromURL_failsOnNonHTTPURLResponse() async {
-        let url = URL(string: "https://example.com/klines")!
+        let url = anyURL()
         let nonHTTPResponse = URLResponse(url: url, mimeType: "text/plain", expectedContentLength: 2, textEncodingName: nil)
-        URLProtocolStub.stub(data: Data("ok".utf8), response: nonHTTPResponse, error: nil)
+        URLProtocolStub.stub(data: anyData(), response: nonHTTPResponse, error: nil)
         let sut = makeSUT()
 
         do {

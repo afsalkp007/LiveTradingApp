@@ -90,28 +90,6 @@ final class LiveTradingUIIntegrationTests: XCTestCase {
         XCTAssertEqual(vm.orderFeedback, .error(AppComposer.persistenceFailureMessage))
         XCTAssertTrue(vm.trades.isEmpty)
     }
-
-    // MARK: - Helpers
-
-    private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<50 {
-            if condition() { return }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
-    private func makeTemporaryStoreURL() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent("LiveTradingAppIntegration-\(UUID().uuidString)")
-            .appendingPathExtension("sqlite")
-    }
-
-    private func cleanupStoreFiles(at url: URL) {
-        let fm = FileManager.default
-        for suffix in ["", "-wal", "-shm"] {
-            try? fm.removeItem(atPath: url.path + suffix)
-        }
-    }
 }
 
 private final class IntegrationKlineLoaderStub: KlineLoader, @unchecked Sendable {

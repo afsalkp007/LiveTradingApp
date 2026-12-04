@@ -13,7 +13,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         defer { cleanupStoreFiles(at: storeURL) }
 
         let httpClient = AcceptanceHTTPClientStub { url in
-            try Self.klineResponse(
+            try BinanceStubPayload.klineResponse(
                 for: url,
                 rows: [
                     [1_699_999_940_000, "94000.00", "95200.00", "93800.00", "95000.00", "12.50", 1_699_999_999_999],
@@ -34,7 +34,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         let socket = try XCTUnwrap(socketFactory.createdTasks.first)
         socket.sendMessage(
-            Self.klineEventJSON(
+            BinanceStubPayload.klineEventJSON(
                 openTimeMs: 1_700_000_000_000,
                 closeTimeMs: 1_700_000_059_999,
                 open: "95000.00",
@@ -81,7 +81,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         // Seed an executed trade on disk during an online session.
         let initialHTTPClient = AcceptanceHTTPClientStub { url in
-            try Self.klineResponse(
+            try BinanceStubPayload.klineResponse(
                 for: url,
                 rows: [
                     [1_700_000_000_000, "95000.00", "96500.00", "94800.00", "96000.00", "20.00", 1_700_000_059_999]
@@ -97,7 +97,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         await waitUntil { !initialSocketFactory.createdTasks.isEmpty }
         try XCTUnwrap(initialSocketFactory.createdTasks.first).sendMessage(
-            Self.klineEventJSON(close: "100000.00")
+            BinanceStubPayload.klineEventJSON(close: "100000.00")
         )
         await waitUntil {
             onlineSession.viewModel.connectionState == .connected
@@ -153,7 +153,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         defer { cleanupStoreFiles(at: storeURL) }
 
         let httpClient = AcceptanceHTTPClientStub { url in
-            try Self.klineResponse(
+            try BinanceStubPayload.klineResponse(
                 for: url,
                 rows: [
                     [1_700_000_000_000, "95000.00", "96500.00", "94800.00", "96000.00", "20.00", 1_700_000_059_999]
@@ -170,7 +170,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         await waitUntil { !socketFactory.createdTasks.isEmpty }
         let firstSocket = try XCTUnwrap(socketFactory.createdTasks.first)
-        firstSocket.sendMessage(Self.klineEventJSON(close: "98000.00"))
+        firstSocket.sendMessage(BinanceStubPayload.klineEventJSON(close: "98000.00"))
 
         await waitUntil {
             session.viewModel.connectionState == .connected
@@ -192,7 +192,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         // Deliver a fresh tick on the reconnected socket.
         let secondSocket = socketFactory.createdTasks[1]
-        secondSocket.sendMessage(Self.klineEventJSON(close: "99500.00"))
+        secondSocket.sendMessage(BinanceStubPayload.klineEventJSON(close: "99500.00"))
 
         await waitUntil {
             session.viewModel.connectionState == .connected
@@ -208,7 +208,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         defer { cleanupStoreFiles(at: storeURL) }
 
         let httpClient = AcceptanceHTTPClientStub { url in
-            try Self.klineResponse(
+            try BinanceStubPayload.klineResponse(
                 for: url,
                 rows: [
                     [1_700_000_000_000, "95000.00", "96500.00", "94800.00", "96000.00", "20.00", 1_700_000_059_999]
@@ -226,7 +226,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         await waitUntil { !firstSocketFactory.createdTasks.isEmpty }
         let firstSocket = try XCTUnwrap(firstSocketFactory.createdTasks.first)
-        firstSocket.sendMessage(Self.klineEventJSON(close: "100000.00"))
+        firstSocket.sendMessage(BinanceStubPayload.klineEventJSON(close: "100000.00"))
 
         await waitUntil {
             firstSession.viewModel.connectionState == .connected
@@ -241,7 +241,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         XCTAssertEqual(firstSession.viewModel.wallet.usdBalance, 6_000)
         XCTAssertEqual(firstSession.viewModel.wallet.btcBalance, Decimal(string: "0.04")!)
 
-        firstSocket.sendMessage(Self.klineEventJSON(close: "110000.00"))
+        firstSocket.sendMessage(BinanceStubPayload.klineEventJSON(close: "110000.00"))
         await waitUntil { firstSession.viewModel.livePriceUSD == 110_000 }
 
         firstSession.viewModel.orderSide = .sell
@@ -264,7 +264,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         await waitUntil { !secondSocketFactory.createdTasks.isEmpty }
         try XCTUnwrap(secondSocketFactory.createdTasks.first).sendMessage(
-            Self.klineEventJSON(close: "120000.00")
+            BinanceStubPayload.klineEventJSON(close: "120000.00")
         )
 
         await waitUntil {
@@ -304,7 +304,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         let httpClient = AcceptanceHTTPClientStub { url in
             let isOneHour = url.query?.contains("interval=1h") == true
             let close = isOneHour ? "102500.00" : "96000.00"
-            return try Self.klineResponse(
+            return try BinanceStubPayload.klineResponse(
                 for: url,
                 rows: [
                     [1_700_000_000_000, "95000.00", "103000.00", "94800.00", close, "20.00", 1_700_000_059_999]
@@ -322,7 +322,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
 
         await waitUntil { !socketFactory.createdTasks.isEmpty }
         try XCTUnwrap(socketFactory.createdTasks.first).sendMessage(
-            Self.klineEventJSON(close: "96000.00")
+            BinanceStubPayload.klineEventJSON(close: "96000.00")
         )
         await waitUntil {
             session.viewModel.connectionState == .connected
@@ -333,7 +333,7 @@ final class LiveTradingAcceptanceTests: XCTestCase {
         await waitUntil { socketFactory.createdTasks.count >= 2 }
 
         socketFactory.createdTasks[1].sendMessage(
-            Self.klineEventJSON(close: "103000.00")
+            BinanceStubPayload.klineEventJSON(close: "103000.00")
         )
         await waitUntil {
             session.viewModel.connectionState == .connected
@@ -386,184 +386,5 @@ final class LiveTradingAcceptanceTests: XCTestCase {
             window.isHidden = true
             window.rootViewController = nil
         }
-    }
-
-    private func waitUntil(
-        maxAttempts: Int = 200,
-        _ condition: () -> Bool
-    ) async {
-        for _ in 0..<maxAttempts {
-            if condition() { return }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
-    private func makeTemporaryStoreURL() -> URL {
-        FileManager.default.temporaryDirectory
-            .appendingPathComponent("TradingAcceptance-\(UUID().uuidString)")
-            .appendingPathExtension("sqlite")
-    }
-
-    private func cleanupStoreFiles(at url: URL) {
-        let fm = FileManager.default
-        for suffix in ["", "-wal", "-shm"] {
-            try? fm.removeItem(atPath: url.path + suffix)
-        }
-    }
-
-    nonisolated private static func klineResponse(for url: URL, rows: [[Any]]) throws -> (Data, HTTPURLResponse) {
-        let data = try JSONSerialization.data(withJSONObject: rows)
-        let response = HTTPURLResponse(
-            url: url,
-            statusCode: 200,
-            httpVersion: nil,
-            headerFields: nil
-        )!
-        return (data, response)
-    }
-
-    nonisolated private static func klineEventJSON(
-        openTimeMs: Int64 = 1_700_000_000_000,
-        closeTimeMs: Int64 = 1_700_000_059_999,
-        open: String = "95000.00",
-        high: String = "110500.00",
-        low: String = "94800.00",
-        close: String,
-        volume: String = "25.00",
-        isClosed: Bool = false
-    ) -> String {
-        """
-        {
-          "e": "kline",
-          "E": 1700000030000,
-          "k": {
-            "t": \(openTimeMs),
-            "T": \(closeTimeMs),
-            "o": "\(open)",
-            "h": "\(high)",
-            "l": "\(low)",
-            "c": "\(close)",
-            "v": "\(volume)",
-            "x": \(isClosed)
-          }
-        }
-        """
-    }
-}
-
-// MARK: - Transport Boundary Stubs
-
-private final class AcceptanceHTTPClientStub: HTTPClient, @unchecked Sendable {
-    private let lock = NSLock()
-    private var recordedURLs: [URL] = []
-    private let handler: @Sendable (URL) async throws -> (Data, HTTPURLResponse)
-
-    var requestedURLs: [URL] {
-        lock.withLock { recordedURLs }
-    }
-
-    init(handler: @escaping @Sendable (URL) async throws -> (Data, HTTPURLResponse)) {
-        self.handler = handler
-    }
-
-    func get(from url: URL) async throws -> (Data, HTTPURLResponse) {
-        lock.withLock { recordedURLs.append(url) }
-        return try await handler(url)
-    }
-}
-
-private final class AcceptanceWebSocketFactoryStub: WebSocketTaskFactory, @unchecked Sendable {
-    private let lock = NSLock()
-    private var urls: [URL] = []
-    private var tasks: [AcceptanceWebSocketTaskStub] = []
-    private let onCreate: @Sendable (AcceptanceWebSocketTaskStub) -> Void
-
-    var requestedURLs: [URL] {
-        lock.withLock { urls }
-    }
-
-    var createdTasks: [AcceptanceWebSocketTaskStub] {
-        lock.withLock { tasks }
-    }
-
-    init(onCreate: @escaping @Sendable (AcceptanceWebSocketTaskStub) -> Void = { _ in }) {
-        self.onCreate = onCreate
-    }
-
-    func makeTask(with url: URL) -> WebSocketTasking {
-        let task = AcceptanceWebSocketTaskStub()
-        lock.withLock {
-            urls.append(url)
-            tasks.append(task)
-        }
-        onCreate(task)
-        return task
-    }
-}
-
-private final class AcceptanceWebSocketTaskStub: WebSocketTasking, @unchecked Sendable {
-    private let lock = NSLock()
-    private var queue: [Result<URLSessionWebSocketTask.Message, Error>] = []
-    private var pendingContinuation: CheckedContinuation<URLSessionWebSocketTask.Message, Error>?
-    private var isCancelled = false
-
-    func resume() {}
-
-    func receive() async throws -> URLSessionWebSocketTask.Message {
-        try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { continuation in
-                let immediateResult: Result<URLSessionWebSocketTask.Message, Error>? = lock.withLock {
-                    if !queue.isEmpty {
-                        return queue.removeFirst()
-                    }
-                    if isCancelled {
-                        return .failure(CancellationError())
-                    }
-                    pendingContinuation = continuation
-                    return nil
-                }
-                if let immediateResult {
-                    continuation.resume(with: immediateResult)
-                }
-            }
-        } onCancel: {
-            cancelPendingReceive(with: CancellationError())
-        }
-    }
-
-    func sendPing() async throws {}
-
-    func sendMessage(_ text: String) {
-        enqueue(.success(.string(text)))
-    }
-
-    func fail(with error: Error) {
-        enqueue(.failure(error))
-    }
-
-    func cancel(with closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
-        lock.withLock { isCancelled = true }
-        cancelPendingReceive(with: CancellationError())
-    }
-
-    private func enqueue(_ result: Result<URLSessionWebSocketTask.Message, Error>) {
-        let continuation: CheckedContinuation<URLSessionWebSocketTask.Message, Error>? = lock.withLock {
-            if let existing = pendingContinuation {
-                pendingContinuation = nil
-                return existing
-            }
-            queue.append(result)
-            return nil
-        }
-        continuation?.resume(with: result)
-    }
-
-    private func cancelPendingReceive(with error: Error) {
-        let continuation: CheckedContinuation<URLSessionWebSocketTask.Message, Error>? = lock.withLock {
-            let current = pendingContinuation
-            pendingContinuation = nil
-            return current
-        }
-        continuation?.resume(throwing: error)
     }
 }

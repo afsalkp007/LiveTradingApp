@@ -151,10 +151,10 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
         let consumer = Task {
             for await _ in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {}
         }
-        await waitUntil { !factory.requestedURLs.isEmpty }
+        await waitUntil(failOnTimeout: true) { !factory.requestedURLs.isEmpty }
 
         consumer.cancel()
-        await waitUntil { socket.wasCancelled }
+        await waitUntil(failOnTimeout: true) { socket.wasCancelled }
 
         XCTAssertTrue(socket.wasCancelled)
     }
@@ -181,14 +181,6 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
           }
         }
         """
-    }
-
-    private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<50 {
-            if condition() { return }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("Condition was not met in time.")
     }
 }
 

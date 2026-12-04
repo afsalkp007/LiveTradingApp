@@ -19,7 +19,7 @@ final class TradingTerminalViewModelTests: XCTestCase {
     }
 
     func test_start_whenHistoryFails_setsHistoryErrorMessage() async {
-        let loader = KlineLoaderStub(result: .failure(NSError(domain: "net", code: -1009)))
+        let loader = KlineLoaderStub(result: .failure(connectivityNSError()))
         let stream = LiveMarketStreamStub()
         let sut = makeSUT(loader: loader, stream: stream)
 
@@ -531,13 +531,6 @@ final class TradingTerminalViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func waitUntil(_ condition: () -> Bool) async {
-        for _ in 0..<50 {
-            if condition() { return }
-            try? await Task.sleep(for: .milliseconds(10))
-        }
-    }
-
     private func waitForPendingLoads(_ loader: ControlledKlineLoader, count: Int) async {
         for _ in 0..<50 {
             if await loader.pendingLoadCount == count { return }
@@ -549,106 +542,6 @@ final class TradingTerminalViewModelTests: XCTestCase {
     private func makeSUT(loader: KlineLoaderStub, stream: LiveMarketStreamStub) -> TradingTerminalViewModel {
         let engine = PaperTradingEngine(store: InMemoryTradingStoreStub())
         return TradingTerminalViewModel(klineLoader: loader, marketStream: stream, tradingEngine: engine)
-    }
-
-    private func makeCandle(offsetSeconds: TimeInterval, close: Decimal, isClosed: Bool = true) -> Candle {
-        let openTime = Date(timeIntervalSince1970: 1_700_000_000 + offsetSeconds)
-        return Candle(
-            openTime: openTime,
-            closeTime: openTime.addingTimeInterval(59),
-            open: close - 100,
-            high: close + 100,
-            low: close - 200,
-            close: close,
-            volume: 10,
-            isClosed: isClosed
-        )
-    }
-}
-
-private final class KlineLoaderStub: KlineLoader, @unchecked Sendable {
-    private let result: Result<[Candle], Error>
-    private(set) var requestedTimeframes: [Timeframe] = []
-
-    init(result: Result<[Candle], Error>) {
-        self.result = result
-    }
-
-    func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
-        requestedTimeframes.append(interval)
-        return try result.get()
-    }
-}
-
-private actor ControlledKlineLoader: KlineLoader {
-    private var continuations: [Timeframe: CheckedContinuation<[Candle], Error>] = [:]
-
-    var pendingLoadCount: Int { continuations.count }
-
-    func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
-        try await withCheckedThrowingContinuation { continuation in
-            continuations[interval] = continuation
-        }
-    }
-
-    func resume(timeframe: Timeframe, with candles: [Candle]) {
-        continuations.removeValue(forKey: timeframe)?.resume(returning: candles)
-    }
-}
-
-private final class LiveMarketStreamStub: LiveMarketStream, @unchecked Sendable {
-    private var continuation: AsyncStream<MarketStreamEvent>.Continuation?
-    private(set) var streamedTimeframes: [Timeframe] = []
-
-    func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
-        streamedTimeframes.append(interval)
-        return AsyncStream { continuation in
-            self.continuation = continuation
-        }
-    }
-
-    func send(_ event: MarketStreamEvent) {
-        continuation?.yield(event)
-    }
-}
-
-private actor InMemoryTradingStoreStub: TradingStore {
-    private var state: TradingAccountState?
-
-    func loadAccountState() async throws -> TradingAccountState? { state }
-
-    func saveTradeExecution(wallet: WalletBalance, trade: ExecutedTrade) async throws {
-        let existing = state?.trades ?? []
-        state = TradingAccountState(wallet: wallet, trades: [trade] + existing)
-    }
-
-    func resetAccount(initialWallet: WalletBalance) async throws {
-        state = TradingAccountState(wallet: initialWallet, trades: [])
-    }
-}
-
-private actor FailingTradingStoreStub: TradingStore {
-    struct StubError: Error {}
-
-    private var failLoad = false
-    private var failSave = false
-    private var failReset = false
-
-    func setFailLoad(_ value: Bool) { failLoad = value }
-    func setFailSave(_ value: Bool) { failSave = value }
-    func setFailReset(_ value: Bool) { failReset = value }
-
-    func loadAccountState() async throws -> TradingAccountState? {
-        if failLoad { throw StubError() }
-        return nil
-    }
-
-    func saveTradeExecution(wallet: WalletBalance, trade: ExecutedTrade) async throws {
-        if failSave { throw StubError() }
-    }
-
-    func resetAccount(initialWallet: WalletBalance) async throws {
-        if failReset { throw StubError() }
     }
 }
 

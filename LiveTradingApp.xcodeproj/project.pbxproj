@@ -11,6 +11,7 @@
 		20DF747F85939BAC53A5EB8D /* XCTestCase+Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD68DEDA4415A227C19E2BA /* XCTestCase+Snapshot.swift */; };
 		34674B5FB0D1FD11422B3241 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6AE3672C30469AECAC1C8641 /* TradingUI */; };
 		3A0000060000000000000006 /* LiveTradingAcceptanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000050000000000000005 /* LiveTradingAcceptanceTests.swift */; };
+		3A0000090000000000000009 /* AcceptanceTestDoubles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A0000080000000000000008 /* AcceptanceTestDoubles.swift */; };
 		67B8048BD0162DE867848B7E /* TradingLive in Frameworks */ = {isa = PBXBuildFile; productRef = 73F2F3F05D1031F083BD5714 /* TradingLive */; };
 		6B00480F313D97CD10D89AD2 /* TradingLive in Frameworks */ = {isa = PBXBuildFile; productRef = 8A7ACC3B031357C20380BB5C /* TradingLive */; };
 		77FA3BA550DCE7CF09FAA438 /* TradingUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7D09E7F47EA422EC0461921D /* TradingUI */; };
@@ -51,6 +52,7 @@
 		3A0000030000000000000003 /* LiveTradingAppTestsTarget-Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingAppTestsTarget-Base.xcconfig"; sourceTree = "<group>"; };
 		3A0000040000000000000004 /* LiveTradingUISnapshotTestsTarget-Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingUISnapshotTestsTarget-Base.xcconfig"; sourceTree = "<group>"; };
 		3A0000050000000000000005 /* LiveTradingAcceptanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveTradingAcceptanceTests.swift; sourceTree = "<group>"; };
+		3A0000080000000000000008 /* AcceptanceTestDoubles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcceptanceTestDoubles.swift; sourceTree = "<group>"; };
 		52757EF06CFDB29312F98AD0 /* LiveTradingAppTarget-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingAppTarget-Debug.xcconfig"; sourceTree = "<group>"; };
 		6184C2C995019946AB21B8E5 /* LiveTradingAppTarget-Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "LiveTradingAppTarget-Release.xcconfig"; sourceTree = "<group>"; };
 		6CD654A6FCDAD3A2809800B0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -111,8 +113,17 @@
 			children = (
 				2E655C0A0EDE8B984E4177E1 /* LiveTradingUIIntegrationTests.swift */,
 				3A0000050000000000000005 /* LiveTradingAcceptanceTests.swift */,
+				3A0000070000000000000007 /* Helpers */,
 			);
 			path = LiveTradingAppTests;
+			sourceTree = "<group>";
+		};
+		3A0000070000000000000007 /* Helpers */ = {
+			isa = PBXGroup;
+			children = (
+				3A0000080000000000000008 /* AcceptanceTestDoubles.swift */,
+			);
+			path = Helpers;
 			sourceTree = "<group>";
 		};
 		31D74D9BD158CEC58AEF72D3 /* Products */ = {
@@ -339,6 +350,7 @@
 			files = (
 				E0E06A2EB8C52D345233F5B5 /* LiveTradingUIIntegrationTests.swift in Sources */,
 				3A0000060000000000000006 /* LiveTradingAcceptanceTests.swift in Sources */,
+				3A0000090000000000000009 /* AcceptanceTestDoubles.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
