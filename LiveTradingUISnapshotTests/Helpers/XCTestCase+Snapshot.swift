@@ -10,9 +10,16 @@ extension XCTestCase {
         interfaceStyle: UIUserInterfaceStyle = .light,
         contentSizeCategory: UIContentSizeCategory = .large
     ) -> UIImage {
+        let previousTimeZone = NSTimeZone.default
+        NSTimeZone.default = TimeZone(secondsFromGMT: 0)!
+        defer { NSTimeZone.default = previousTimeZone }
+
         let wrappedView = view
             .environment(\.colorScheme, interfaceStyle == .dark ? .dark : .light)
             .environment(\.dynamicTypeSize, DynamicTypeSize(contentSizeCategory) ?? .large)
+            .environment(\.locale, Locale(identifier: "en_US"))
+            .environment(\.timeZone, TimeZone(secondsFromGMT: 0)!)
+            .environment(\.calendar, Calendar(identifier: .gregorian))
 
         let controller = UIHostingController(rootView: wrappedView)
         controller.overrideUserInterfaceStyle = interfaceStyle

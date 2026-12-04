@@ -16,7 +16,10 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Xcode version
-      run: /usr/bin/xcodebuild -version
+      run: |
+        /usr/bin/xcodebuild -version
+        ls -d /Applications/Xcode*.app
+        xcrun simctl list runtimes
 
     - name: Select iOS Simulator destination
       id: simulator
@@ -49,3 +52,11 @@ jobs:
           -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
           -enableThreadSanitizer YES \
           ONLY_ACTIVE_ARCH=YES | (command -v xcbeautify >/dev/null && xcbeautify --renderer github-actions || cat)
+
+    - name: Upload failed snapshots
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: failed-snapshots
+        path: ~/Library/Developer/CoreSimulator/Devices/${{ steps.simulator.outputs.udid }}/data/Containers/Data/Application/*/tmp/terminal_*.png
+        if-no-files-found: ignore

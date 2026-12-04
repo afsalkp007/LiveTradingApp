@@ -14,6 +14,9 @@ struct CandlestickChartView: View {
     let onRetry: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
     @State private var selectedDate: Date?
 
     private var visibleCandles: [Candle] {
@@ -194,7 +197,15 @@ struct CandlestickChartView: View {
             AxisMarks(values: .automatic(desiredCount: xLabelCount)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                     .foregroundStyle(TradingTheme.border.opacity(0.5))
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(
+                    format: Date.FormatStyle(
+                        locale: locale,
+                        calendar: calendar,
+                        timeZone: timeZone
+                    )
+                    .hour()
+                    .minute()
+                )
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.secondary)
             }

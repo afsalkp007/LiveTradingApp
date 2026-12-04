@@ -53,6 +53,10 @@ struct TradeLedgerView: View {
 private struct TradeRowView: View {
     let trade: ExecutedTrade
 
+    @Environment(\.locale) private var locale
+    @Environment(\.calendar) private var calendar
+    @Environment(\.timeZone) private var timeZone
+
     private var sideColor: Color {
         trade.side == .buy ? TradingTheme.bullish : TradingTheme.bearish
     }
@@ -73,7 +77,19 @@ private struct TradeRowView: View {
                 HStack {
                     sideBadge
                     Spacer()
-                    Text(trade.executedAt, format: .dateTime.month().day().hour().minute().second())
+                    Text(
+                        trade.executedAt,
+                        format: Date.FormatStyle(
+                            locale: locale,
+                            calendar: calendar,
+                            timeZone: timeZone
+                        )
+                        .month()
+                        .day()
+                        .hour()
+                        .minute()
+                        .second()
+                    )
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -110,7 +126,17 @@ private struct TradeRowView: View {
         VStack(alignment: alignment, spacing: 2) {
             Text(TradingFormatters.formatUSD(trade.usdTotal, includeCode: true))
                 .font(.subheadline.weight(.bold).monospacedDigit())
-            Text(trade.executedAt, format: .dateTime.hour().minute().second())
+            Text(
+                trade.executedAt,
+                format: Date.FormatStyle(
+                    locale: locale,
+                    calendar: calendar,
+                    timeZone: timeZone
+                )
+                .hour()
+                .minute()
+                .second()
+            )
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(.secondary)
         }
