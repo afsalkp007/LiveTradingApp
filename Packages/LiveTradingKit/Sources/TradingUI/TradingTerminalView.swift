@@ -85,20 +85,7 @@ public struct TradingTerminalView: View {
                 persistenceBanner
                 marketTickerHeader
 
-                CandlestickChartView(
-                    candles: viewModel.candles,
-                    livePriceUSD: viewModel.livePriceUSD,
-                    selectedTimeframe: viewModel.selectedTimeframe,
-                    isLoading: viewModel.isLoadingHistory,
-                    errorMessage: viewModel.historyErrorMessage,
-                    chartHeight: 240,
-                    onSelectTimeframe: { timeframe in
-                        Task { await viewModel.selectTimeframe(timeframe) }
-                    },
-                    onRetry: {
-                        Task { await viewModel.retryHistory() }
-                    }
-                )
+                chartView(chartHeight: 240)
 
                 PortfolioSummaryCard(summary: viewModel.portfolio)
 
@@ -122,20 +109,7 @@ public struct TradingTerminalView: View {
                     persistenceBanner
                     marketTickerHeader
 
-                    CandlestickChartView(
-                        candles: viewModel.candles,
-                        livePriceUSD: viewModel.livePriceUSD,
-                        selectedTimeframe: viewModel.selectedTimeframe,
-                        isLoading: viewModel.isLoadingHistory,
-                        errorMessage: viewModel.historyErrorMessage,
-                        chartHeight: chartHeight,
-                        onSelectTimeframe: { timeframe in
-                            Task { await viewModel.selectTimeframe(timeframe) }
-                        },
-                        onRetry: {
-                            Task { await viewModel.retryHistory() }
-                        }
-                    )
+                    chartView(chartHeight: chartHeight)
 
                     PortfolioSummaryCard(summary: viewModel.portfolio)
                 }
@@ -154,6 +128,23 @@ public struct TradingTerminalView: View {
         }
         .padding(.horizontal, 16)
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func chartView(chartHeight: CGFloat) -> some View {
+        CandlestickChartView(
+            candles: viewModel.candles,
+            livePriceUSD: viewModel.livePriceUSD,
+            selectedTimeframe: viewModel.selectedTimeframe,
+            isLoading: viewModel.isLoadingHistory,
+            errorMessage: viewModel.historyErrorMessage,
+            chartHeight: chartHeight,
+            onSelectTimeframe: { timeframe in
+                Task { await viewModel.selectTimeframe(timeframe) }
+            },
+            onRetry: {
+                Task { await viewModel.retryHistory() }
+            }
+        )
     }
 
     // MARK: - Header & Status

@@ -2,8 +2,8 @@ import Foundation
 
 /// Centralized localized strings for the BTC/USD paper trading experience.
 public enum TradingStrings {
-    public static let tableName = "Trading"
-    public static let bundle: Bundle = resolveResourceBundle()
+    static let tableName = "Trading"
+    static let bundle: Bundle = resolveResourceBundle()
 
     private final class BundleToken {}
 

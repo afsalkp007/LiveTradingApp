@@ -6,13 +6,13 @@ public enum TradingFormatters {
     private static let posixLocale = Locale(identifier: "en_US_POSIX")
 
     public static func formatUSD(_ value: Decimal, includeCode: Bool = false) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = usLocale
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        formatter.currencySymbol = "$"
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
+        let formatter = makeFormatter(
+            locale: usLocale,
+            numberStyle: .currency,
+            minFractionDigits: 2,
+            maxFractionDigits: 2,
+            isUSD: true
+        )
         let base = formatter.string(from: NSDecimalNumber(decimal: value)) ?? "$0.00"
         return includeCode ? "\(base) USD" : base
     }
@@ -27,21 +27,23 @@ public enum TradingFormatters {
     }
 
     public static func formatBTC(_ value: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = usLocale
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 4
-        formatter.maximumFractionDigits = 8
+        let formatter = makeFormatter(
+            locale: usLocale,
+            numberStyle: .decimal,
+            minFractionDigits: 4,
+            maxFractionDigits: 8
+        )
         let number = formatter.string(from: NSDecimalNumber(decimal: value)) ?? "0.0000"
         return "\(number) BTC"
     }
 
     public static func formatSignedPercent(_ value: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = usLocale
-        formatter.numberStyle = .decimal
-        formatter.minimumFractionDigits = 2
-        formatter.maximumFractionDigits = 2
+        let formatter = makeFormatter(
+            locale: usLocale,
+            numberStyle: .decimal,
+            minFractionDigits: 2,
+            maxFractionDigits: 2
+        )
         let absString = formatter.string(from: NSDecimalNumber(decimal: abs(value))) ?? "0.00"
         if value > 0 { return "+\(absString)%" }
         if value < 0 { return "-\(absString)%" }
@@ -49,24 +51,46 @@ public enum TradingFormatters {
     }
 
     public static func formatCompactChartPrice(_ value: Decimal) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = usLocale
-        formatter.numberStyle = .currency
-        formatter.currencyCode = "USD"
-        formatter.currencySymbol = "$"
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 0
+        let formatter = makeFormatter(
+            locale: usLocale,
+            numberStyle: .currency,
+            minFractionDigits: 0,
+            maxFractionDigits: 0,
+            isUSD: true
+        )
         return formatter.string(from: NSDecimalNumber(decimal: value)) ?? "$0"
     }
 
     public static func formatInputNumber(_ value: Decimal, maxFractionDigits: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.locale = posixLocale
-        formatter.numberStyle = .decimal
-        formatter.usesGroupingSeparator = false
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = maxFractionDigits
+        let formatter = makeFormatter(
+            locale: posixLocale,
+            numberStyle: .decimal,
+            minFractionDigits: 0,
+            maxFractionDigits: maxFractionDigits,
+            usesGroupingSeparator: false
+        )
         return formatter.string(from: NSDecimalNumber(decimal: value)) ?? "0"
+    }
+
+    private static func makeFormatter(
+        locale: Locale,
+        numberStyle: NumberFormatter.Style,
+        minFractionDigits: Int,
+        maxFractionDigits: Int,
+        isUSD: Bool = false,
+        usesGroupingSeparator: Bool = true
+    ) -> NumberFormatter {
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = numberStyle
+        formatter.usesGroupingSeparator = usesGroupingSeparator
+        formatter.minimumFractionDigits = minFractionDigits
+        formatter.maximumFractionDigits = maxFractionDigits
+        if isUSD {
+            formatter.currencyCode = "USD"
+            formatter.currencySymbol = "$"
+        }
+        return formatter
     }
 }
 

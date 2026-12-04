@@ -1,6 +1,6 @@
 import Foundation
 
-public extension Decimal {
+extension Decimal {
     /// Rounds a decimal value to a fixed number of fractional digits.
     func rounded(scale: Int, mode: NSDecimalNumber.RoundingMode = .plain) -> Decimal {
         var source = self

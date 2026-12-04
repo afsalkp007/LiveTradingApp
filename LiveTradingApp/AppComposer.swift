@@ -45,27 +45,8 @@ enum AppComposer {
         streamReconnectDelay: (@Sendable (Int) -> Duration)? = nil,
         makeStore: (() throws -> TradingStore)? = nil
     ) -> TradingTerminalViewModel {
-        let resolvedHTTPClient = httpClient ?? URLSessionHTTPClient()
-        let loader: KlineLoader = klineLoader ?? {
-            if let loaderRetryDelay {
-                return RemoteKlineLoader(client: resolvedHTTPClient, retryDelay: loaderRetryDelay)
-            }
-            return RemoteKlineLoader(client: resolvedHTTPClient)
-        }()
-
-        let resolvedSocketFactory = socketFactory ?? URLSessionWebSocketFactory(
-            session: URLSession(configuration: .default)
-        )
-        let stream: LiveMarketStream = marketStream ?? {
-            if let streamReconnectDelay {
-                return BinanceLiveMarketStream(
-                    socketFactory: resolvedSocketFactory,
-                    reconnectDelay: streamReconnectDelay
-                )
-            }
-            return BinanceLiveMarketStream(socketFactory: resolvedSocketFactory)
-        }()
-
+        let loader = klineLoader ?? makeKlineLoader(httpClient: httpClient, retryDelay: loaderRetryDelay)
+        let stream = marketStream ?? makeMarketStream(socketFactory: socketFactory, reconnectDelay: streamReconnectDelay)
         let resolved = resolveStore(storeURL: storeURL, inMemory: inMemory, makeStore: makeStore)
 
         let engine = PaperTradingEngine(store: resolved.store)
@@ -75,6 +56,30 @@ enum AppComposer {
             tradingEngine: engine,
             persistenceErrorMessage: resolved.persistenceErrorMessage
         )
+    }
+
+    private static func makeKlineLoader(
+        httpClient: HTTPClient?,
+        retryDelay: (@Sendable (Int) -> Duration)?
+    ) -> KlineLoader {
+        let client = httpClient ?? URLSessionHTTPClient()
+        guard let retryDelay else {
+            return RemoteKlineLoader(client: client)
+        }
+        return RemoteKlineLoader(client: client, retryDelay: retryDelay)
+    }
+
+    private static func makeMarketStream(
+        socketFactory: WebSocketTaskFactory?,
+        reconnectDelay: (@Sendable (Int) -> Duration)?
+    ) -> LiveMarketStream {
+        let factory = socketFactory ?? URLSessionWebSocketFactory(
+            session: URLSession(configuration: .default)
+        )
+        guard let reconnectDelay else {
+            return BinanceLiveMarketStream(socketFactory: factory)
+        }
+        return BinanceLiveMarketStream(socketFactory: factory, reconnectDelay: reconnectDelay)
     }
 
     private static func resolveStore(
