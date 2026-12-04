@@ -89,3 +89,10 @@ struct AppLaunchExperienceView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Launch Experience (Dark)") {
+    AppLaunchExperienceView(terminal: AppComposer.makeRootView(inMemory: true))
+        .preferredColorScheme(.dark)
+}
+#endif
