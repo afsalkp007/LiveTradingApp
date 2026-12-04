@@ -1,3 +1,6 @@
+[![CI-iOS](https://github.com/afsalkp007/LiveTradingApp/actions/workflows/CI-iOS.yml/badge.svg)](https://github.com/afsalkp007/LiveTradingApp/actions/workflows/CI-iOS.yml)
+[![CI-macOS](https://github.com/afsalkp007/LiveTradingApp/actions/workflows/CI-macOS.yml/badge.svg)](https://github.com/afsalkp007/LiveTradingApp/actions/workflows/CI-macOS.yml)
+
 # BTC / USD Live-Data Paper Trading Simulator
 
 A modular iOS 17+ paper trading simulator for the **BTC/USD** spot market built with **SwiftUI**, **Swift Charts**, **SwiftData**, and a local **Swift Package (`LiveTradingKit`)** following Clean Architecture, strict Swift concurrency (`complete`), and Test-Driven Development.
