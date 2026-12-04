@@ -121,26 +121,80 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
             .message(.string(recoveredPayload))
         ])
 
+        let clock = ManualClock()
         let factory = WebSocketFactoryStub(sockets: [quietSocket, recoveredSocket])
         let sut = BinanceLiveMarketStream(
             socketFactory: factory,
-            reconnectDelay: { _ in .nanoseconds(0) },
+            reconnectDelay: { _ in .zero },
             maxReconnectAttempts: 1,
-            stallTimeout: .milliseconds(30)
+            stallTimeout: .seconds(15),
+            clock: clock
         )
 
-        var events: [MarketStreamEvent] = []
-        for await event in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {
-            events.append(event)
-            if case .tick = event { break }
+        let collector = StreamEventCollector()
+        let consumer = Task {
+            for await event in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {
+                collector.append(event)
+                if case .tick = event { break }
+            }
         }
 
+        await clock.waitForPendingSleep()
+        XCTAssertEqual(clock.requestedDurations, [.seconds(15)])
+
+        await clock.advance(by: .seconds(15))
+        await consumer.value
+
+        let events = collector.events
         XCTAssertTrue(events.contains(.stateChanged(.reconnecting(attempt: 1))))
         XCTAssertTrue(quietSocket.wasCancelled)
         guard case .tick(let tick)? = events.last else {
             return XCTFail("Expected tick after stall recovery, got \(events)")
         }
         XCTAssertEqual(tick.price, Decimal(string: "96250.00")!)
+    }
+
+    func test_streamKlines_usesInjectedClockForExponentialReconnectBackoff() async {
+        let failingSocket1 = WebSocketTaskStub(script: [.failure(NSError(domain: "ws", code: 57))])
+        let failingSocket2 = WebSocketTaskStub(script: [.failure(NSError(domain: "ws", code: 57))])
+        let recoveredPayload = makeKlinePayload(close: "96500.00", eventTimeMs: 1700000005000)
+        let recoveredSocket = WebSocketTaskStub(script: [.message(.string(recoveredPayload))])
+
+        let clock = ManualClock()
+        let factory = WebSocketFactoryStub(sockets: [failingSocket1, failingSocket2, recoveredSocket])
+        let sut = BinanceLiveMarketStream(
+            socketFactory: factory,
+            maxReconnectAttempts: 3,
+            stallTimeout: .seconds(60),
+            clock: clock
+        )
+
+        let collector = StreamEventCollector()
+        let consumer = Task {
+            for await event in sut.streamKlines(symbol: "BTCUSDT", interval: .oneMinute) {
+                collector.append(event)
+                if case .tick = event { break }
+            }
+        }
+
+        await waitUntil(failOnTimeout: true) {
+            collector.events.contains(.stateChanged(.reconnecting(attempt: 1))) && clock.pendingSleepCount >= 1
+        }
+        await clock.advance(by: .seconds(1))
+
+        await waitUntil(failOnTimeout: true) {
+            collector.events.contains(.stateChanged(.reconnecting(attempt: 2))) && clock.pendingSleepCount >= 1
+        }
+        await clock.advance(by: .seconds(2))
+
+        await consumer.value
+
+        let backoffSleeps = clock.requestedDurations.filter { $0 != .seconds(60) }
+        XCTAssertEqual(backoffSleeps, [.seconds(1), .seconds(2)])
+        guard case .tick(let tick)? = collector.events.last else {
+            return XCTFail("Expected tick after exponential backoff, got \(collector.events)")
+        }
+        XCTAssertEqual(tick.price, Decimal(string: "96500.00")!)
     }
 
     func test_streamKlines_cancelsActiveSocketWhenConsumerEnds() async {
@@ -185,6 +239,19 @@ final class BinanceLiveMarketStreamTests: XCTestCase {
 }
 
 private struct WebSocketEndStubError: Error {}
+
+private final class StreamEventCollector: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _events: [MarketStreamEvent] = []
+
+    var events: [MarketStreamEvent] {
+        lock.withLock { _events }
+    }
+
+    func append(_ event: MarketStreamEvent) {
+        lock.withLock { _events.append(event) }
+    }
+}
 
 private final class WebSocketFactoryStub: WebSocketTaskFactory, @unchecked Sendable {
     private let lock = NSLock()

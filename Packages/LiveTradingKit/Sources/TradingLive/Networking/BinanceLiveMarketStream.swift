@@ -84,6 +84,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
     private let reconnectDelay: @Sendable (Int) -> Duration
     private let maxReconnectAttempts: Int?
     private let stallTimeout: Duration
+    private let clock: any Clock<Duration>
 
     public init(
         socketFactory: WebSocketTaskFactory,
@@ -93,13 +94,15 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
             return .seconds(seconds)
         },
         maxReconnectAttempts: Int? = nil,
-        stallTimeout: Duration = .seconds(15)
+        stallTimeout: Duration = .seconds(15),
+        clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.socketFactory = socketFactory
         self.baseStreamURL = baseStreamURL
         self.reconnectDelay = reconnectDelay
         self.maxReconnectAttempts = maxReconnectAttempts
         self.stallTimeout = stallTimeout
+        self.clock = clock
     }
 
     public func streamKlines(symbol: String, interval: Timeframe) -> AsyncStream<MarketStreamEvent> {
@@ -109,6 +112,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
         let reconnectDelay = self.reconnectDelay
         let maxReconnectAttempts = self.maxReconnectAttempts
         let stallTimeout = self.stallTimeout
+        let clock = self.clock
 
         return AsyncStream { continuation in
             let activeSocket = ActiveSocketBox()
@@ -129,7 +133,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                     do {
                         var announcedConnected = false
                         while !Task.isCancelled {
-                            let message = try await Self.receiveMessage(from: task, timeout: stallTimeout)
+                            let message = try await Self.receiveMessage(from: task, timeout: stallTimeout, clock: clock)
                             if !announcedConnected {
                                 announcedConnected = true
                                 attempt = 0
@@ -154,7 +158,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                         continuation.yield(.stateChanged(.reconnecting(attempt: attempt)))
                         let delay = reconnectDelay(attempt)
                         if delay > .zero {
-                            try? await Task.sleep(for: delay)
+                            try? await clock.sleep(for: delay)
                         }
                     }
                 }
@@ -171,7 +175,11 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
     }
 
     /// Waits for the next socket message, or throws `StreamStall` when the feed goes quiet.
-    private static func receiveMessage(from task: WebSocketTasking, timeout: Duration) async throws -> URLSessionWebSocketTask.Message {
+    private static func receiveMessage(
+        from task: WebSocketTasking,
+        timeout: Duration,
+        clock: any Clock<Duration>
+    ) async throws -> URLSessionWebSocketTask.Message {
         try await withThrowingTaskGroup(of: ReceiveRace.self) { group in
             group.addTask {
                 do {
@@ -189,7 +197,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
                 }
             }
             group.addTask {
-                try? await Task.sleep(for: timeout)
+                try? await clock.sleep(for: timeout)
                 if Task.isCancelled { return .cancelled }
                 return .stalled
             }

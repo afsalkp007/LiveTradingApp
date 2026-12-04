@@ -5,18 +5,20 @@ final class RetryingKlineLoaderTests: XCTestCase {
 
     func test_loadKlines_retriesTransientConnectivityAndServerFailuresBeforeSucceeding() async throws {
         let expected = [makeCandle(offsetSeconds: 0, close: 95_000)]
+        let clock = ImmediateClock()
         let decoratee = SequencedKlineLoaderStub(results: [
             .failure(KlineLoadFailure.connectivity),
             .failure(KlineLoadFailure.unacceptableStatus(429)),
             .failure(KlineLoadFailure.unacceptableStatus(503)),
             .success(expected)
         ])
-        let sut = RetryingKlineLoader(decoratee: decoratee, maxAttempts: 4, retryDelay: { _ in .zero })
+        let sut = RetryingKlineLoader(decoratee: decoratee, maxAttempts: 4, clock: clock)
 
         let loaded = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
 
         XCTAssertEqual(loaded, expected)
         XCTAssertEqual(decoratee.attemptCount, 4)
+        XCTAssertEqual(clock.sleptDurations, [.seconds(1), .seconds(2), .seconds(4)])
     }
 
     func test_loadKlines_doesNotRetryNonTransientClientOrDataFailures() async {
