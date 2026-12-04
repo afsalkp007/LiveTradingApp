@@ -63,10 +63,11 @@ enum AppComposer {
         retryDelay: (@Sendable (Int) -> Duration)?
     ) -> KlineLoader {
         let client = httpClient ?? URLSessionHTTPClient()
+        let primary = RemoteKlineLoader(client: client)
         guard let retryDelay else {
-            return RemoteKlineLoader(client: client)
+            return RetryingKlineLoader(decoratee: primary)
         }
-        return RemoteKlineLoader(client: client, retryDelay: retryDelay)
+        return RetryingKlineLoader(decoratee: primary, retryDelay: retryDelay)
     }
 
     private static func makeMarketStream(

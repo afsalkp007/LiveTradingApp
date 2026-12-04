@@ -76,54 +76,26 @@ enum BinanceKlineMapper {
 public final class RemoteKlineLoader: KlineLoader {
     private let client: HTTPClient
     private let baseURL: URL
-    private let maxAttempts: Int
-    private let retryDelay: @Sendable (Int) -> Duration
 
     public init(
         client: HTTPClient,
-        baseURL: URL = URL(string: "https://api.binance.com")!,
-        maxAttempts: Int = 3,
-        retryDelay: @escaping @Sendable (Int) -> Duration = { attempt in
-            .seconds(min(8, 1 << max(0, attempt - 1)))
-        }
+        baseURL: URL = URL(string: "https://api.binance.com")!
     ) {
         self.client = client
         self.baseURL = baseURL
-        self.maxAttempts = max(1, maxAttempts)
-        self.retryDelay = retryDelay
     }
 
     public func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
         let url = MarketEndpoint.klines(symbol: symbol, interval: interval, limit: limit).url(baseURL: baseURL)
-
-        var attempt = 0
-        while true {
-            let failure: KlineLoadFailure
-            do {
-                let (data, response) = try await client.get(from: url)
-                return try BinanceKlineMapper.map(data, from: response)
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch let error as KlineLoadFailure {
-                failure = error
-            } catch {
-                failure = .connectivity
-            }
-
-            attempt += 1
-            guard shouldRetry(failure), attempt < maxAttempts else {
-                throw failure
-            }
-            try await Task.sleep(for: retryDelay(attempt))
-        }
-    }
-
-    private func shouldRetry(_ failure: KlineLoadFailure) -> Bool {
-        switch failure {
-        case .connectivity, .unacceptableStatus(429), .unacceptableStatus(500...599):
-            return true
-        case .invalidRequest, .invalidData, .unacceptableStatus:
-            return false
+        do {
+            let (data, response) = try await client.get(from: url)
+            return try BinanceKlineMapper.map(data, from: response)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let error as KlineLoadFailure {
+            throw error
+        } catch {
+            throw KlineLoadFailure.connectivity
         }
     }
 }

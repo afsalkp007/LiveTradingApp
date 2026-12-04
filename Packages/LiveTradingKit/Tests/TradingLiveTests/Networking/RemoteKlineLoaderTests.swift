@@ -5,7 +5,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
     func test_loadKlines_requestsExpectedBinanceEndpoint() async throws {
         let client = HTTPClientStub(result: .success(makeKlinesResponse()))
-        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
+        let sut = RemoteKlineLoader(client: client)
 
         _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .fifteenMinutes, limit: 120)
 
@@ -17,7 +17,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
     func test_loadKlines_deliversConnectivityErrorOnClientError() async {
         let client = HTTPClientStub(result: .failure(connectivityNSError()))
-        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
+        let sut = RemoteKlineLoader(client: client)
 
         do {
             _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -32,7 +32,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
     func test_loadKlines_deliversUnacceptableStatusOnNon200HTTPResponse() async {
         for code in [199, 201, 400, 429, 451, 500] {
             let client = HTTPClientStub(result: .success(makeKlinesResponse(statusCode: code)))
-            let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
+            let sut = RemoteKlineLoader(client: client)
 
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -54,7 +54,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
 
         for payload in invalidPayloads {
             let client = HTTPClientStub(result: .success(makeKlinesResponse(data: payload)))
-            let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
+            let sut = RemoteKlineLoader(client: client)
 
             do {
                 _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
@@ -101,7 +101,7 @@ final class RemoteKlineLoaderTests: XCTestCase {
         ]
         """
         let client = HTTPClientStub(result: .success(makeKlinesResponse(data: Data(json.utf8))))
-        let sut = RemoteKlineLoader(client: client, maxAttempts: 1)
+        let sut = RemoteKlineLoader(client: client)
 
         let candles = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 2)
 
@@ -116,30 +116,6 @@ final class RemoteKlineLoaderTests: XCTestCase {
         XCTAssertTrue(candles[0].isClosed)
         XCTAssertEqual(candles[1].openTime, Date(timeIntervalSince1970: 1_700_000_060))
         XCTAssertFalse(candles[1].isClosed)
-    }
-
-    func test_loadKlines_retriesTransientConnectivityFailureBeforeReturningData() async throws {
-        let client = HTTPClientStub(results: [
-            .failure(connectivityNSError()),
-            .success(makeKlinesResponse())
-        ])
-        let sut = RemoteKlineLoader(client: client, maxAttempts: 2, retryDelay: { _ in .zero })
-
-        _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
-
-        XCTAssertEqual(client.requestedURLs.count, 2)
-    }
-
-    func test_loadKlines_retriesRateLimitedResponseBeforeReturningData() async throws {
-        let client = HTTPClientStub(results: [
-            .success(makeKlinesResponse(statusCode: 429)),
-            .success(makeKlinesResponse())
-        ])
-        let sut = RemoteKlineLoader(client: client, maxAttempts: 2, retryDelay: { _ in .zero })
-
-        _ = try await sut.loadKlines(symbol: "BTCUSDT", interval: .oneMinute, limit: 50)
-
-        XCTAssertEqual(client.requestedURLs.count, 2)
     }
 }
 

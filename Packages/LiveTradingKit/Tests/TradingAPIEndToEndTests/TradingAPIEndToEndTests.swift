@@ -80,7 +80,7 @@ final class TradingAPIEndToEndTests: XCTestCase {
         defer { session.invalidateAndCancel() }
 
         let client = URLSessionHTTPClient(session: session)
-        let loader = RemoteKlineLoader(client: client, maxAttempts: 1)
+        let loader = RemoteKlineLoader(client: client)
         trackForMemoryLeaks(client, file: file, line: line)
         trackForMemoryLeaks(loader, file: file, line: line)
 
