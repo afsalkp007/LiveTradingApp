@@ -93,6 +93,12 @@
             BuildableName = "TradingLive"
             ReferencedContainer = "container:Packages/LiveTradingKit">
          </BuildableReference>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "TradingUI"
+            BuildableName = "TradingUI"
+            ReferencedContainer = "container:Packages/LiveTradingKit">
+         </BuildableReference>
       </CodeCoverageTargets>
       <Testables>
          <TestableReference
