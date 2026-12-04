@@ -118,3 +118,16 @@ struct PortfolioSummaryCard: View {
     }
 }
 
+#if DEBUG
+#Preview("Profit (Light)") {
+    PortfolioSummaryCard(summary: PreviewFixtures.portfolioSummary)
+        .padding()
+}
+
+#Preview("Loss (Dark)") {
+    PortfolioSummaryCard(summary: PreviewFixtures.lossPortfolioSummary)
+        .padding()
+        .preferredColorScheme(.dark)
+}
+#endif
+

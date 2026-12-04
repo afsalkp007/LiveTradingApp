@@ -237,3 +237,34 @@ struct CandlestickChartView: View {
     }
 }
 
+#if DEBUG
+#Preview("Populated") {
+    CandlestickChartView(
+        candles: PreviewFixtures.candles,
+        livePriceUSD: PreviewFixtures.livePriceUSD,
+        selectedTimeframe: .oneMinute,
+        isLoading: false,
+        errorMessage: nil,
+        chartHeight: 240,
+        onSelectTimeframe: { _ in },
+        onRetry: {}
+    )
+    .padding()
+}
+
+#Preview("Offline Error (Dark)") {
+    CandlestickChartView(
+        candles: [],
+        livePriceUSD: nil,
+        selectedTimeframe: .oneHour,
+        isLoading: false,
+        errorMessage: TradingStrings.historyConnectivityError,
+        chartHeight: 240,
+        onSelectTimeframe: { _ in },
+        onRetry: {}
+    )
+    .padding()
+    .preferredColorScheme(.dark)
+}
+#endif
+

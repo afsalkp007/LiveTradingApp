@@ -221,3 +221,33 @@ struct OrderTicketView: View {
     }
 }
 
+#if DEBUG
+#Preview("Buy Order (Live)") {
+    OrderTicketView(viewModel: PreviewFixtures.makeViewModel())
+        .padding()
+}
+
+#Preview("Sell Validation Warning (Dark)") {
+    OrderTicketView(
+        viewModel: PreviewFixtures.makeViewModel(
+            connectionState: .connected,
+            orderSide: .sell,
+            inputMode: .btc,
+            amountText: "1.5"
+        )
+    )
+    .padding()
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Reconnecting Guard") {
+    OrderTicketView(
+        viewModel: PreviewFixtures.makeViewModel(
+            connectionState: .reconnecting(attempt: 2),
+            amountText: "500"
+        )
+    )
+    .padding()
+}
+#endif
+

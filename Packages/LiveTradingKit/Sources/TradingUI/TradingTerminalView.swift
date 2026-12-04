@@ -270,3 +270,24 @@ public struct TradingTerminalView: View {
     }
 }
 
+#if DEBUG
+#Preview("Live (Light)") {
+    TradingTerminalView(viewModel: PreviewFixtures.makeViewModel(connectionState: .connected))
+}
+
+#Preview("Reconnecting (Dark)") {
+    TradingTerminalView(viewModel: PreviewFixtures.makeViewModel(connectionState: .reconnecting(attempt: 2)))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("History Error (Dark)") {
+    TradingTerminalView(
+        viewModel: PreviewFixtures.makeViewModel(
+            connectionState: .failed("Socket disconnected"),
+            historyFailure: KlineLoadFailure.connectivity
+        )
+    )
+    .preferredColorScheme(.dark)
+}
+#endif
+

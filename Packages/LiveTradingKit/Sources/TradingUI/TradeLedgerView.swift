@@ -117,3 +117,16 @@ private struct TradeRowView: View {
     }
 }
 
+#if DEBUG
+#Preview("Populated") {
+    TradeLedgerView(trades: PreviewFixtures.trades)
+        .padding()
+}
+
+#Preview("Empty (Dark)") {
+    TradeLedgerView(trades: [])
+        .padding()
+        .preferredColorScheme(.dark)
+}
+#endif
+
