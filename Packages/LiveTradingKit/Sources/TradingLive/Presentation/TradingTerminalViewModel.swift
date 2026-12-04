@@ -25,7 +25,7 @@ public final class TradingTerminalViewModel {
     private let historyLimit = 120
     private let klineLoader: KlineLoader
     private let marketStream: LiveMarketStream
-    private let tradingEngine: PaperTradingEngine
+    private let tradingEngine: TradingEngine
 
     private let streamTaskBox = StreamTaskBox()
     private var hasStarted = false
@@ -82,7 +82,7 @@ public final class TradingTerminalViewModel {
     public init(
         klineLoader: KlineLoader,
         marketStream: LiveMarketStream,
-        tradingEngine: PaperTradingEngine,
+        tradingEngine: TradingEngine,
         initialWallet: WalletBalance = .initial,
         initialTrades: [ExecutedTrade] = [],
         initialCandles: [Candle] = [],

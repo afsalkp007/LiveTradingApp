@@ -529,6 +529,45 @@ final class TradingTerminalViewModelTests: XCTestCase {
         }
     }
 
+    func test_injectedTradingEngineProtocol_handlesOrderExecutionAndReset() async {
+        let candle = makeCandle(offsetSeconds: 0, close: 100_000)
+        let trade = ExecutedTrade(
+            id: UUID(),
+            side: .buy,
+            btcQuantity: Decimal(string: "0.02")!,
+            executionPriceUSD: 100_000,
+            usdTotal: 2_000,
+            executedAt: Date(timeIntervalSince1970: 1_700_000_000)
+        )
+        let nextWallet = WalletBalance(usdBalance: 8_000, btcBalance: Decimal(string: "0.02")!)
+        let engine = TradingEngineStub(executionResult: TradeExecutionResult(wallet: nextWallet, trade: trade))
+        let stream = LiveMarketStreamStub()
+        let sut = TradingTerminalViewModel(
+            klineLoader: KlineLoaderStub(result: .success([candle])),
+            marketStream: stream,
+            tradingEngine: engine
+        )
+
+        await sut.start()
+        stream.send(.stateChanged(.connected))
+        stream.send(.tick(MarketTick(price: 100_000, candle: candle, receivedAt: Date())))
+        await waitUntil { sut.connectionState.isLive }
+
+        sut.amountText = "2000"
+        await sut.submitOrder()
+
+        let requests = await engine.executedRequests
+        XCTAssertEqual(requests, [.init(side: .buy, quantity: .usd(2_000), livePriceUSD: 100_000)])
+        XCTAssertEqual(sut.wallet, nextWallet)
+        XCTAssertEqual(sut.trades, [trade])
+
+        await sut.resetAccount()
+        let resetCount = await engine.resetCount
+        XCTAssertEqual(resetCount, 1)
+        XCTAssertEqual(sut.wallet, .initial)
+        XCTAssertTrue(sut.trades.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func waitForPendingLoads(_ loader: ControlledKlineLoader, count: Int) async {

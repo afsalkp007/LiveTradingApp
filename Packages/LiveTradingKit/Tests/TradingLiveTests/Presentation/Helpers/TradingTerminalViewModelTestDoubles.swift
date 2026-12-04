@@ -87,3 +87,43 @@ actor FailingTradingStoreStub: TradingStore {
     }
 }
 
+actor TradingEngineStub: TradingEngine {
+    struct ExecutionRequest: Equatable, Sendable {
+        let side: TradeSide
+        let quantity: OrderQuantity
+        let livePriceUSD: Decimal
+    }
+
+    private let stateToLoad: TradingAccountState
+    private let executionResult: TradeExecutionResult
+    private let resetState: TradingAccountState
+    private(set) var executedRequests: [ExecutionRequest] = []
+    private(set) var resetCount = 0
+
+    init(
+        stateToLoad: TradingAccountState = TradingAccountState(wallet: .initial, trades: []),
+        executionResult: TradeExecutionResult,
+        resetState: TradingAccountState = TradingAccountState(wallet: .initial, trades: [])
+    ) {
+        self.stateToLoad = stateToLoad
+        self.executionResult = executionResult
+        self.resetState = resetState
+    }
+
+    func loadState() async throws -> TradingAccountState { stateToLoad }
+
+    func executeOrder(
+        side: TradeSide,
+        quantity: OrderQuantity,
+        livePriceUSD: Decimal
+    ) async throws -> TradeExecutionResult {
+        executedRequests.append(ExecutionRequest(side: side, quantity: quantity, livePriceUSD: livePriceUSD))
+        return executionResult
+    }
+
+    func resetAccount() async throws -> TradingAccountState {
+        resetCount += 1
+        return resetState
+    }
+}
+

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Thread-safe offline trading engine for simulated BTC/USD market orders.
-public actor PaperTradingEngine {
+public actor PaperTradingEngine: TradingEngine {
     private let store: TradingStore
     private let initialWallet: WalletBalance
     private let now: @Sendable () -> Date

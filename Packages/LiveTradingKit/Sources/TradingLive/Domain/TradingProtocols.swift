@@ -25,3 +25,14 @@ public protocol TradingStore: Sendable {
     func resetAccount(initialWallet: WalletBalance) async throws
 }
 
+/// Paper-trading order execution and account lifecycle boundary.
+public protocol TradingEngine: Sendable {
+    func loadState() async throws -> TradingAccountState
+    func executeOrder(
+        side: TradeSide,
+        quantity: OrderQuantity,
+        livePriceUSD: Decimal
+    ) async throws -> TradeExecutionResult
+    func resetAccount() async throws -> TradingAccountState
+}
+
