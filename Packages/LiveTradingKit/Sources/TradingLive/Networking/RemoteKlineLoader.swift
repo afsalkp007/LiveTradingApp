@@ -1,8 +1,8 @@
 import Foundation
 
 /// Maps Binance `/api/v3/klines` REST payloads into domain `Candle` models.
-public enum BinanceKlineMapper {
-    public static func map(_ data: Data, from response: HTTPURLResponse) throws -> [Candle] {
+enum BinanceKlineMapper {
+    static func map(_ data: Data, from response: HTTPURLResponse) throws -> [Candle] {
         guard response.statusCode == 200 else {
             throw KlineLoadFailure.unacceptableStatus(response.statusCode)
         }
@@ -94,15 +94,7 @@ public final class RemoteKlineLoader: KlineLoader {
     }
 
     public func loadKlines(symbol: String, interval: Timeframe, limit: Int) async throws -> [Candle] {
-        var components = URLComponents(url: baseURL.appendingPathComponent("api/v3/klines"), resolvingAgainstBaseURL: false)
-        components?.queryItems = [
-            URLQueryItem(name: "symbol", value: symbol.uppercased()),
-            URLQueryItem(name: "interval", value: interval.rawValue),
-            URLQueryItem(name: "limit", value: String(limit))
-        ]
-        guard let url = components?.url else {
-            throw KlineLoadFailure.invalidRequest
-        }
+        let url = MarketEndpoint.klines(symbol: symbol, interval: interval, limit: limit).url(baseURL: baseURL)
 
         var attempt = 0
         while true {
