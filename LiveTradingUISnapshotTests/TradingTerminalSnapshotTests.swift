@@ -6,26 +6,30 @@ import XCTest
 @MainActor
 final class TradingTerminalSnapshotTests: XCTestCase {
 
-    func test_terminal_lightMode_portrait() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+    func test_terminal_lightMode_portrait() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .light)
         assert(snapshot: image, named: "terminal_light_portrait")
     }
 
-    func test_terminal_darkMode_portrait() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+    func test_terminal_darkMode_portrait() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .dark)
         assert(snapshot: image, named: "terminal_dark_portrait")
     }
 
-    func test_terminal_reconnectingBanner_darkMode() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .reconnecting(attempt: 2)))
+    func test_terminal_reconnectingBanner_darkMode() async {
+        let vm = await makeStartedViewModel(connectionState: .reconnecting(attempt: 2))
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 393, height: 852), interfaceStyle: .dark)
         assert(snapshot: image, named: "terminal_reconnecting_dark")
     }
 
-    func test_terminal_dynamicTypeAX3_lightMode() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+    func test_terminal_dynamicTypeAX3_lightMode() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(
             for: view,
             size: CGSize(width: 393, height: 852),
@@ -35,19 +39,21 @@ final class TradingTerminalSnapshotTests: XCTestCase {
         assert(snapshot: image, named: "terminal_ax3_light")
     }
 
-    func test_terminal_landscape_darkMode() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+    func test_terminal_landscape_darkMode() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 852, height: 393), interfaceStyle: .dark)
         assert(snapshot: image, named: "terminal_landscape_dark")
     }
 
-    func test_terminal_iPhoneDuo_unfolded_darkMode() {
-        let view = TradingTerminalView(viewModel: makePopulatedViewModel(connectionState: .connected))
+    func test_terminal_iPhoneDuo_unfolded_darkMode() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
+        let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 820, height: 920), interfaceStyle: .dark)
         assert(snapshot: image, named: "terminal_iphone_duo_dark")
     }
 
-    func test_terminal_historyErrorAndEmptyLedger_darkMode() {
+    func test_terminal_historyErrorAndEmptyLedger_darkMode() async {
         let store = SnapshotTradingStore(state: nil)
         let engine = PaperTradingEngine(store: store)
         let loader = DeterministicKlineLoader(result: .failure(KlineLoadFailure.connectivity))
@@ -58,14 +64,20 @@ final class TradingTerminalSnapshotTests: XCTestCase {
             tradingEngine: engine,
             initialConnectionState: .failed("Socket error")
         )
+        await vm.start()
+        await waitUntil {
+            vm.connectionState == .failed("Socket error")
+                && vm.historyErrorMessage != nil
+                && !vm.isLoadingHistory
+        }
 
         let view = TradingTerminalView(viewModel: vm)
         let image = snapshot(for: view, size: CGSize(width: 393, height: 1260), interfaceStyle: .dark)
         assert(snapshot: image, named: "terminal_history_error_empty_dark")
     }
 
-    func test_terminal_sellValidationWarning_lightMode() {
-        let vm = makePopulatedViewModel(connectionState: .connected)
+    func test_terminal_sellValidationWarning_lightMode() async {
+        let vm = await makeStartedViewModel(connectionState: .connected)
         vm.orderSide = .sell
         vm.inputMode = .btc
         vm.amountText = "1.5"
@@ -77,7 +89,7 @@ final class TradingTerminalSnapshotTests: XCTestCase {
 
     // MARK: - Deterministic Fixtures
 
-    private func makePopulatedViewModel(connectionState: StreamConnectionState) -> TradingTerminalViewModel {
+    private func makeStartedViewModel(connectionState: StreamConnectionState) async -> TradingTerminalViewModel {
         let candles = makeSampleCandles()
         let wallet = WalletBalance(
             usdBalance: Decimal(string: "5240.00")!,
@@ -117,8 +129,21 @@ final class TradingTerminalSnapshotTests: XCTestCase {
             initialLivePriceUSD: candles.last?.close,
             initialConnectionState: connectionState
         )
+        await vm.start()
+        await waitUntil {
+            vm.connectionState == connectionState
+                && vm.livePriceUSD == candles.last?.close
+                && !vm.isLoadingHistory
+        }
         vm.amountText = "1000"
         return vm
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async {
+        for _ in 0..<200 {
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
     }
 
     private func makeSampleCandles() -> [Candle] {
@@ -174,6 +199,7 @@ private final class DeterministicMarketStream: LiveMarketStream, @unchecked Send
             if let tickCandle {
                 continuation.yield(.tick(MarketTick(price: tickCandle.close, candle: tickCandle, receivedAt: tickCandle.closeTime)))
             }
+            continuation.finish()
         }
     }
 }

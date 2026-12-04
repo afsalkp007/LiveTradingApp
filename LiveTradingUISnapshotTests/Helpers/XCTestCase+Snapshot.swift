@@ -54,6 +54,7 @@ extension XCTestCase {
         controller.view.removeFromSuperview()
         controller.removeFromParent()
         window.isHidden = true
+        window.rootViewController = nil
 
         return image
     }
