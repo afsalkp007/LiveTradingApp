@@ -167,10 +167,14 @@ extension XCTestCase {
     }
 
     private func makeSnapshotURL(named name: String, file: StaticString) -> URL {
-        URL(fileURLWithPath: String(describing: file))
+        let baseDirectory = URL(fileURLWithPath: String(describing: file))
             .deletingLastPathComponent()
             .appendingPathComponent("snapshots")
-            .appendingPathComponent("\(name).png")
+        let majorVersion = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        let versionedDirectory = majorVersion >= 27
+            ? baseDirectory.appendingPathComponent("ios27")
+            : baseDirectory
+        return versionedDirectory.appendingPathComponent("\(name).png")
     }
 
     private func makeSnapshotData(for snapshot: UIImage, file: StaticString, line: UInt) -> Data? {
