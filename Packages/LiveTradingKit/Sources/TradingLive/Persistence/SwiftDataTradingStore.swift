@@ -84,8 +84,15 @@ public actor SwiftDataTradingStore: TradingStore {
         if inMemoryOnly {
             configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         } else if let storeURL {
+            try FileManager.default.createDirectory(
+                at: storeURL.deletingLastPathComponent(),
+                withIntermediateDirectories: true
+            )
             configuration = ModelConfiguration(schema: schema, url: storeURL)
         } else {
+            if let appSupportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+                try FileManager.default.createDirectory(at: appSupportURL, withIntermediateDirectories: true)
+            }
             configuration = ModelConfiguration(schema: schema)
         }
         self.container = try ModelContainer(for: schema, configurations: [configuration])
