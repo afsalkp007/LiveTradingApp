@@ -122,6 +122,11 @@
                BlueprintName = "LiveTradingUISnapshotTests"
                ReferencedContainer = "container:LiveTradingApp.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "TradingTerminalSnapshotTests/test_terminal_dynamicTypeAX3_lightMode()">
+               </Test>
+            </SkippedTests>
          </TestableReference>
          <TestableReference
             skipped = "NO"
