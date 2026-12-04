@@ -25,18 +25,29 @@ jobs:
       id: simulator
       run: |
         SIM_UDID=$(xcrun simctl list devices available iPhone -j | python3 -c "
-        import json, sys
+        import json, re, sys
         data = json.load(sys.stdin)
         candidates = []
-        for runtime, devices in sorted(data.get('devices', {}).items(), reverse=True):
-            if 'iOS' in runtime:
-                for device in devices:
-                    if device.get('isAvailable') and 'iPhone' in device.get('name', ''):
-                        candidates.append((device.get('name') == 'iPhone 17', device['udid']))
+        for runtime, devices in data.get('devices', {}).items():
+            if 'iOS' not in runtime:
+                continue
+            version = tuple(int(p) for p in re.findall(r'\d+', runtime.rsplit('iOS', 1)[-1]))
+            for device in devices:
+                if device.get('isAvailable') and 'iPhone' in device.get('name', ''):
+                    candidates.append((
+                        device.get('name') == 'iPhone 17',
+                        version == (26, 5),
+                        version,
+                        device['udid'],
+                        device['name'],
+                        runtime,
+                    ))
         candidates.sort(reverse=True)
         if not candidates:
             sys.exit('No available iPhone simulator found')
-        print(candidates[0][1])
+        chosen = candidates[0]
+        print(f'Selected {chosen[4]} ({chosen[5]}) -> {chosen[3]}', file=sys.stderr)
+        print(chosen[3])
         ")
         echo "udid=$SIM_UDID" >> "$GITHUB_OUTPUT"
 
