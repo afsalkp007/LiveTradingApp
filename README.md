@@ -14,10 +14,10 @@ A modular iOS 17+ paper trading simulator for the **BTC/USD** spot market built 
 
 ### `LiveTradingKit` (`Packages/LiveTradingKit`)
 - **`TradingLive`** *(iOS 17+ & macOS 14+)*: Core platform-agnostic business and presentation module organized into:
-  - **Domain**: `PaperTradingEngine`, `TradingModels` (`WalletBalance`, `ExecutedTrade`, `PortfolioSummary`), `MarketModels` (`Candle`, `Timeframe`, `MarketTick`, `StreamConnectionState`), and `Decimal+Rounding`.
-  - **Networking**: `HTTPClient` / `URLSessionHTTPClient`, `RemoteKlineLoader`, `BinanceLiveMarketStream`, and `WebSocketTasking`.
+  - **Domain**: `TradingEngine` / `PaperTradingEngine`, `OrderQuoteCalculator`, `TradingModels` (`WalletBalance`, `ExecutedTrade`, `PortfolioSummary`), `MarketModels` (`Candle`, `Timeframe`, `MarketTick`, `StreamConnectionState`), and `Decimal+Rounding`.
+  - **Networking**: `HTTPClient` / `URLSessionHTTPClient`, `MarketEndpoint`, `RemoteKlineLoader`, `RetryingKlineLoader` (decorator with `Clock<Duration>`), `BinanceLiveMarketStream`, and `WebSocketTaskFactory` / `WebSocketTasking`.
   - **Persistence**: `TradingStore`, `SwiftDataTradingStore`, and `InMemoryTradingStore`.
-  - **Presentation**: `TradingTerminalViewModel`, `TradingFormatters`, and localized `TradingStrings`.
+  - **Presentation**: `TradingTerminalViewModel`, `TradingOrderPresenter`, `TradingErrorMapper`, `TradingFormatters`, and localized `TradingStrings`.
 - **`TradingUI`** *(iOS 17+)*: SwiftUI and Swift Charts interface components (`TradingTerminalView`, `CandlestickChartView`, `OrderTicketView`, `PortfolioSummaryCard`, `TradeLedgerView`, `TradingTheme`).
 - **Package Test Targets**: `TradingLiveTests` (unit & localization tests), `TradingCacheIntegrationTests` (isolated SwiftData persistence tests), and `TradingAPIEndToEndTests` (live Binance REST & WebSocket contract verification).
 
