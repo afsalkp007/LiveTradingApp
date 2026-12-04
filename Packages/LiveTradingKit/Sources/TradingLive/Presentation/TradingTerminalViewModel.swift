@@ -121,9 +121,7 @@ public final class TradingTerminalViewModel {
         return value
     }
 
-    public var effectiveInputMode: OrderInputMode {
-        orderSide == .buy ? inputMode : (inputMode == .btc ? .btc : .usd)
-    }
+    public var effectiveInputMode: OrderInputMode { inputMode }
 
     public var stalePriceBannerMessage: String? {
         switch connectionState {
@@ -142,40 +140,25 @@ public final class TradingTerminalViewModel {
 
     public var estimatedOrderSummary: String? {
         guard let amount = parsedAmount, let price = livePriceUSD, price > 0 else { return nil }
-        switch (orderSide, inputMode) {
-        case (.buy, .usd):
-            let estBTC = (amount / price).roundedBTC(mode: .down)
-            return TradingStrings.estimatedReceive(TradingFormatters.formatBTC(estBTC))
-        case (.buy, .btc):
-            let estUSD = (amount * price).roundedUSD(mode: .up)
-            return TradingStrings.estimatedCost(TradingFormatters.formatUSD(estUSD, includeCode: true))
-        case (.sell, .btc):
-            let estUSD = (amount * price).roundedUSD(mode: .down)
-            return TradingStrings.estimatedReceive(TradingFormatters.formatUSD(estUSD, includeCode: true))
-        case (.sell, .usd):
-            let estBTC = (amount / price).roundedBTC(mode: .plain)
-            return TradingStrings.estimatedSell(TradingFormatters.formatBTC(estBTC))
-        }
+        return TradingOrderPresenter.estimatedSummary(
+            side: orderSide,
+            inputMode: inputMode,
+            amount: amount,
+            livePriceUSD: price
+        )
     }
 
     public var validationWarning: String? {
-        guard connectionState.isLive, let price = livePriceUSD, price > 0 else {
+        guard connectionState.isLive, let price = livePriceUSD, price > 0, let amount = parsedAmount else {
             return nil
         }
-        guard let amount = parsedAmount else {
-            return nil
-        }
-        switch (orderSide, inputMode) {
-        case (.buy, .usd):
-            if amount > wallet.usdBalance { return TradingStrings.validationInsufficientUSD }
-        case (.buy, .btc):
-            if (amount * price).roundedUSD(mode: .up) > wallet.usdBalance { return TradingStrings.validationInsufficientUSD }
-        case (.sell, .btc):
-            if amount.roundedBTC(mode: .down) > wallet.btcBalance { return TradingStrings.validationInsufficientBTC }
-        case (.sell, .usd):
-            if (amount / price).roundedBTC(mode: .plain) > wallet.btcBalance { return TradingStrings.validationInsufficientBTC }
-        }
-        return nil
+        return TradingOrderPresenter.validationWarning(
+            side: orderSide,
+            inputMode: inputMode,
+            amount: amount,
+            livePriceUSD: price,
+            wallet: wallet
+        )
     }
 
     public var canSubmitOrder: Bool {
@@ -243,25 +226,16 @@ public final class TradingTerminalViewModel {
     // MARK: - Order Entry & Account Actions
 
     public func selectPercentage(_ fraction: Decimal) {
-        guard fraction > 0, fraction <= 1 else { return }
-        switch (orderSide, inputMode) {
-        case (.buy, .usd):
-            let value = (wallet.usdBalance * fraction).roundedUSD(mode: .down)
-            amountText = TradingFormatters.formatInputNumber(value, maxFractionDigits: 2)
-        case (.buy, .btc):
-            guard let price = livePriceUSD, price > 0 else { return }
-            let maxBTC = (wallet.usdBalance / price).roundedBTC(mode: .down)
-            let value = (maxBTC * fraction).roundedBTC(mode: .down)
-            amountText = TradingFormatters.formatInputNumber(value, maxFractionDigits: 8)
-        case (.sell, .btc):
-            let value = (wallet.btcBalance * fraction).roundedBTC(mode: .down)
-            amountText = TradingFormatters.formatInputNumber(value, maxFractionDigits: 8)
-        case (.sell, .usd):
-            guard let price = livePriceUSD, price > 0 else { return }
-            let maxUSD = (wallet.btcBalance * price).roundedUSD(mode: .down)
-            let value = (maxUSD * fraction).roundedUSD(mode: .down)
-            amountText = TradingFormatters.formatInputNumber(value, maxFractionDigits: 2)
+        guard let formatted = TradingOrderPresenter.percentageInputText(
+            side: orderSide,
+            inputMode: inputMode,
+            fraction: fraction,
+            wallet: wallet,
+            livePriceUSD: livePriceUSD
+        ) else {
+            return
         }
+        amountText = formatted
     }
 
     public func submitOrder() async {
@@ -298,7 +272,7 @@ public final class TradingTerminalViewModel {
                 : TradingStrings.orderFillSold(btc: btc, price: formattedPrice)
             orderFeedback = .success(summary)
         } catch let error as TradingEngineError {
-            orderFeedback = .error(Self.describe(error))
+            orderFeedback = .error(TradingErrorMapper.message(for: error))
         } catch {
             orderFeedback = .error(TradingStrings.persistenceSaveOrderError)
         }
@@ -352,7 +326,7 @@ public final class TradingTerminalViewModel {
             }
         } catch let error as KlineLoadFailure {
             guard generation == marketLoadGeneration else { return }
-            historyErrorMessage = Self.describe(error)
+            historyErrorMessage = TradingErrorMapper.message(for: error)
         } catch {
             guard generation == marketLoadGeneration else { return }
             historyErrorMessage = TradingStrings.historyGenericError
@@ -407,35 +381,6 @@ public final class TradingTerminalViewModel {
             }
         } else {
             candles = [candle]
-        }
-    }
-
-    private static func describe(_ error: KlineLoadFailure) -> String {
-        switch error {
-        case .invalidRequest:
-            return TradingStrings.historyInvalidRequestError
-        case .connectivity:
-            return TradingStrings.historyConnectivityError
-        case .invalidData:
-            return TradingStrings.historyInvalidDataError
-        case .unacceptableStatus(429):
-            return TradingStrings.historyRateLimitError
-        case .unacceptableStatus(451):
-            return TradingStrings.historyRegionRestrictedError
-        case .unacceptableStatus(let code) where (500...599).contains(code):
-            return TradingStrings.historyServerUnavailableError
-        case .unacceptableStatus(let code):
-            return TradingStrings.unacceptableStatusError(code: code)
-        }
-    }
-
-    private static func describe(_ error: TradingEngineError) -> String {
-        switch error {
-        case .invalidOrderAmount: return TradingStrings.engineInvalidAmountError
-        case .invalidMarketPrice: return TradingStrings.engineInvalidPriceError
-        case .orderAmountTooSmall: return TradingStrings.engineAmountTooSmallError
-        case .insufficientUSDBalance: return TradingStrings.engineInsufficientUSDError
-        case .insufficientBTCBalance: return TradingStrings.engineInsufficientBTCError
         }
     }
 }

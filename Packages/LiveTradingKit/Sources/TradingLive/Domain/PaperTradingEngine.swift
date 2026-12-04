@@ -118,68 +118,44 @@ public actor PaperTradingEngine {
         livePriceUSD: Decimal,
         wallet: WalletBalance
     ) throws -> (wallet: WalletBalance, btcQty: Decimal, usdTotal: Decimal) {
-        switch (side, quantity) {
-        case (.buy, .usd(let requestedUSD)):
-            guard requestedUSD > 0 else { throw TradingEngineError.invalidOrderAmount }
-            guard requestedUSD <= wallet.usdBalance else { throw TradingEngineError.insufficientUSDBalance }
+        switch quantity {
+        case .usd(let value), .btc(let value):
+            guard value > 0 else { throw TradingEngineError.invalidOrderAmount }
+        }
+        if case (.buy, .usd(let requestedUSD)) = (side, quantity),
+           requestedUSD > wallet.usdBalance {
+            throw TradingEngineError.insufficientUSDBalance
+        }
 
-            let btcQty = (requestedUSD / livePriceUSD).roundedBTC(mode: .down)
-            guard btcQty > 0 else { throw TradingEngineError.orderAmountTooSmall }
+        let quote = OrderQuoteCalculator.fillQuote(
+            side: side,
+            quantity: quantity,
+            livePriceUSD: livePriceUSD
+        )
+        guard quote.btcQuantity > 0, quote.usdTotal > 0 else {
+            throw TradingEngineError.orderAmountTooSmall
+        }
 
-            let computedUSD = (btcQty * livePriceUSD).roundedUSD(mode: .plain)
-            let usdSpent = min(requestedUSD, computedUSD)
-            guard usdSpent > 0 else { throw TradingEngineError.orderAmountTooSmall }
-
+        switch side {
+        case .buy:
+            guard quote.usdTotal <= wallet.usdBalance else {
+                throw TradingEngineError.insufficientUSDBalance
+            }
             let nextWallet = WalletBalance(
-                usdBalance: (wallet.usdBalance - usdSpent).roundedUSD(mode: .plain),
-                btcBalance: (wallet.btcBalance + btcQty).roundedBTC(mode: .plain)
+                usdBalance: (wallet.usdBalance - quote.usdTotal).roundedUSD(mode: .plain),
+                btcBalance: (wallet.btcBalance + quote.btcQuantity).roundedBTC(mode: .plain)
             )
-            return (nextWallet, btcQty, usdSpent)
+            return (nextWallet, quote.btcQuantity, quote.usdTotal)
 
-        case (.buy, .btc(let requestedBTC)):
-            guard requestedBTC > 0 else { throw TradingEngineError.invalidOrderAmount }
-            let btcQty = requestedBTC.roundedBTC(mode: .down)
-            guard btcQty > 0 else { throw TradingEngineError.orderAmountTooSmall }
-
-            let usdCost = (btcQty * livePriceUSD).roundedUSD(mode: .up)
-            guard usdCost > 0 else { throw TradingEngineError.orderAmountTooSmall }
-            guard usdCost <= wallet.usdBalance else { throw TradingEngineError.insufficientUSDBalance }
-
+        case .sell:
+            guard quote.btcQuantity <= wallet.btcBalance else {
+                throw TradingEngineError.insufficientBTCBalance
+            }
             let nextWallet = WalletBalance(
-                usdBalance: (wallet.usdBalance - usdCost).roundedUSD(mode: .plain),
-                btcBalance: (wallet.btcBalance + btcQty).roundedBTC(mode: .plain)
+                usdBalance: (wallet.usdBalance + quote.usdTotal).roundedUSD(mode: .plain),
+                btcBalance: (wallet.btcBalance - quote.btcQuantity).roundedBTC(mode: .plain)
             )
-            return (nextWallet, btcQty, usdCost)
-
-        case (.sell, .btc(let requestedBTC)):
-            guard requestedBTC > 0 else { throw TradingEngineError.invalidOrderAmount }
-            let btcQty = requestedBTC.roundedBTC(mode: .down)
-            guard btcQty > 0 else { throw TradingEngineError.orderAmountTooSmall }
-            guard btcQty <= wallet.btcBalance else { throw TradingEngineError.insufficientBTCBalance }
-
-            let usdProceeds = (btcQty * livePriceUSD).roundedUSD(mode: .down)
-            guard usdProceeds > 0 else { throw TradingEngineError.orderAmountTooSmall }
-
-            let nextWallet = WalletBalance(
-                usdBalance: (wallet.usdBalance + usdProceeds).roundedUSD(mode: .plain),
-                btcBalance: (wallet.btcBalance - btcQty).roundedBTC(mode: .plain)
-            )
-            return (nextWallet, btcQty, usdProceeds)
-
-        case (.sell, .usd(let targetUSD)):
-            guard targetUSD > 0 else { throw TradingEngineError.invalidOrderAmount }
-            let btcQty = (targetUSD / livePriceUSD).roundedBTC(mode: .plain)
-            guard btcQty > 0 else { throw TradingEngineError.orderAmountTooSmall }
-            guard btcQty <= wallet.btcBalance else { throw TradingEngineError.insufficientBTCBalance }
-
-            let usdProceeds = (btcQty * livePriceUSD).roundedUSD(mode: .plain)
-            guard usdProceeds > 0 else { throw TradingEngineError.orderAmountTooSmall }
-
-            let nextWallet = WalletBalance(
-                usdBalance: (wallet.usdBalance + usdProceeds).roundedUSD(mode: .plain),
-                btcBalance: (wallet.btcBalance - btcQty).roundedBTC(mode: .plain)
-            )
-            return (nextWallet, btcQty, usdProceeds)
+            return (nextWallet, quote.btcQuantity, quote.usdTotal)
         }
     }
 }
