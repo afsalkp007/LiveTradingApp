@@ -4,11 +4,11 @@ import TradingLive
 /// Root trading simulator interface adapting across Portrait, Landscape, and iPhone Duo viewports.
 public struct TradingTerminalView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @State private var viewModel: TradingTerminalViewModel
+    private let viewModel: TradingTerminalViewModel
     @State private var isResetConfirmationPresented = false
 
     public init(viewModel: TradingTerminalViewModel) {
-        self._viewModel = State(initialValue: viewModel)
+        self.viewModel = viewModel
     }
 
     public var body: some View {
