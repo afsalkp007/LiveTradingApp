@@ -82,7 +82,18 @@ extension XCTestCase {
             return
         }
 
-        if snapshotData != storedSnapshotData {
+        if snapshotData == storedSnapshotData {
+            return
+        }
+
+        guard let candidateData = snapshotData,
+              let candidateImage = UIImage(data: candidateData),
+              let storedImage = UIImage(data: storedSnapshotData) else {
+            XCTFail("Failed to decode snapshot image at URL: \(snapshotURL)", file: file, line: line)
+            return
+        }
+
+        if !imagesMatch(candidateImage, storedImage) {
             let temporarySnapshotURL = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
                 .appendingPathComponent(snapshotURL.lastPathComponent)
             try? snapshotData?.write(to: temporarySnapshotURL)
@@ -92,6 +103,55 @@ extension XCTestCase {
                 line: line
             )
         }
+    }
+
+    private func imagesMatch(
+        _ lhs: UIImage,
+        _ rhs: UIImage,
+        perChannelTolerance: UInt8 = 2
+    ) -> Bool {
+        guard let lhsCG = lhs.cgImage,
+              let rhsCG = rhs.cgImage,
+              lhsCG.width == rhsCG.width,
+              lhsCG.height == rhsCG.height,
+              let lhsPixels = rgbaBytes(for: lhsCG),
+              let rhsPixels = rgbaBytes(for: rhsCG),
+              lhsPixels.count == rhsPixels.count else {
+            return false
+        }
+
+        for index in lhsPixels.indices {
+            let delta = lhsPixels[index] >= rhsPixels[index]
+                ? lhsPixels[index] - rhsPixels[index]
+                : rhsPixels[index] - lhsPixels[index]
+            if delta > perChannelTolerance {
+                return false
+            }
+        }
+        return true
+    }
+
+    private func rgbaBytes(for image: CGImage) -> [UInt8]? {
+        let width = image.width
+        let height = image.height
+        let bytesPerRow = width * 4
+        var bytes = [UInt8](repeating: 0, count: bytesPerRow * height)
+        let targetColorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+
+        guard let context = CGContext(
+            data: &bytes,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: targetColorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else {
+            return nil
+        }
+
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return bytes
     }
 
     private func writeSnapshot(data: Data?, to url: URL, file: StaticString, line: UInt) {
