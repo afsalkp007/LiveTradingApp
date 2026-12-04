@@ -16,7 +16,7 @@ public protocol WebSocketTaskFactory: Sendable {
 public final class URLSessionWebSocketFactory: WebSocketTaskFactory {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession) {
         self.session = session
     }
 
@@ -143,7 +143,7 @@ public final class BinanceLiveMarketStream: LiveMarketStream {
     private let stallTimeout: Duration
 
     public init(
-        socketFactory: WebSocketTaskFactory = URLSessionWebSocketFactory(),
+        socketFactory: WebSocketTaskFactory,
         baseStreamURL: URL = URL(string: "wss://stream.binance.com:9443/ws")!,
         reconnectDelay: @escaping @Sendable (Int) -> Duration = { attempt in
             let seconds = min(30, Int(pow(2.0, Double(max(0, attempt - 1)))))

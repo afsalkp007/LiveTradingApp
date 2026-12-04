@@ -53,7 +53,9 @@ enum AppComposer {
             return RemoteKlineLoader(client: resolvedHTTPClient)
         }()
 
-        let resolvedSocketFactory = socketFactory ?? URLSessionWebSocketFactory()
+        let resolvedSocketFactory = socketFactory ?? URLSessionWebSocketFactory(
+            session: URLSession(configuration: .default)
+        )
         let stream: LiveMarketStream = marketStream ?? {
             if let streamReconnectDelay {
                 return BinanceLiveMarketStream(
